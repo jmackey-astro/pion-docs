@@ -26,7 +26,7 @@ Started from a review of `docs/` against the PION `devel` source
       with SSP-RK3 not on nested grids; thermal conduction not with SSP)
       and recommendations (KH benchmark: less diffusive limiters with
       SSP-RK2; midpoint + van Leer/MC fails at strong contacts).
-- [ ] New initial conditions: `KelvinHelmholtzMcNally` (`KH_*`),
+- [x] New initial conditions (branch `new-ics`): `KelvinHelmholtzMcNally` (`KH_*`),
       `IsentropicVortex` (`IV_*`), `SmoothWave` (`SW_*`), `SimpleWave`
       (`SiW_amp`).
 - [ ] Tests page: `kh-mcnally`, `toro-shocktubes`, `evolving-star-1d`,
