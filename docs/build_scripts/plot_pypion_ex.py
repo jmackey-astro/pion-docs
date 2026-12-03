@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 # edit this to the appropriate path
 import sys
 sys.path.insert(0,"/Users/jm/.local/silo/lib")
-from pypion.ReadData import ReadData
+from pion_reader.ReadData import ReadData
 
 data_path='/Users/jm/Documents/CODE/pion-dev/test/problems/Wind2D/'
 # one file with all levels (PION since 3.0.0-dev.2); for older snapshots

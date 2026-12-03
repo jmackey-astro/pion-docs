@@ -125,4 +125,4 @@ Log files and output
 --------------------
 
 + With ``redirect=PATH`` each MPI process writes its log to ``PATH_<rank>.log``.  In ``Release`` builds only rank 0 writes log messages, unless PION was compiled with ``-DLOG_ALL_PROCS=ON``.  See :ref:`command-line-logs`.
-+ Parallel Silo snapshots are written by all processes together into a small number of files for each snapshot, with all levels of a nested grid (one file per about 3×10\ :sup:`7` cells, but at most one per process; ``silo_numfiles=N`` sets the number).  PyPion and VisIt read these directly (see :ref:`python_usage`), and a snapshot can be read by any number of processes, so a simulation can be restarted on a different number of processes.
++ Parallel Silo snapshots are written by all processes together into a small number of files for each snapshot, with all levels of a nested grid (one file per about 3×10\ :sup:`7` cells, but at most one per process; ``silo_numfiles=N`` sets the number).  pion-reader and VisIt read these directly (see :ref:`python_usage`), and a snapshot can be read by any number of processes, so a simulation can be restarted on a different number of processes.

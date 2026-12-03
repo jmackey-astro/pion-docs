@@ -5,6 +5,9 @@ Started from a review of `docs/` against the PION `devel` source
 
 ## Open
 
+- [x] pion-reader (PyPion published as pion-reader 2.0.0, module
+      pion_reader): python.rst, example scripts, AGENTS.md (branch
+      `pion-reader`).
 - [x] Snapshot files with all levels in one set of Silo files (PION !63):
       command line, analysis tools (silocompare `all`, silo2fits,
       map-2d-to-3d), nested grids (VisIt AMR), PyPion, Wind2D example,

@@ -147,11 +147,11 @@ Output and restarts
 + Each file has an extra variable ``NG_Mask``: 1 for cells that are not covered by a finer level, and 0 for cells that are (their values are averages of the finer level's cells).  Use it to avoid counting the same region twice when you add up quantities (e.g. mass or energy) over all levels.
 + Snapshots are only written after a level-0 timestep.  With ``OutputCriterion 0``, make ``OutputFrequency`` a multiple of :math:`2^{N-1}` (the number of finest-level steps per level-0 step); otherwise some snapshots are skipped.
 + To start or restart a simulation, give ``pion-ng`` the snapshot's ``_0000`` file, e.g. ``pion-ng MyRun_0000.00000000.silo``.
-+ PyPion reads all levels of a snapshot from its ``_0000`` file (see :ref:`python_usage`).
++ pion-reader reads all levels of a snapshot from its ``_0000`` file (see :ref:`python_usage`).
 + VisIt opens a 2D or 3D snapshot as one AMR mesh, ``mesh``: the levels are a subset category ("levels") that can be switched on and off, and cells covered by a finer level are hidden, so plots, queries and sums over the mesh use each region once.  Each level is also available on its own, as ``level_LL/MultiMesh`` with the variables ``level_LL/Density`` etc.
 
 .. versionchanged:: 3.0.0-dev.2
-   All levels of a snapshot are in one set of files, which VisIt opens as an AMR mesh.  Before, each level was in its own files, ``<OutputFile>_level00_0000.<step>.silo``, ``<OutputFile>_level01_0000.<step>.silo``, etc.; ``pion-ng``, the analysis tools and PyPion still read such snapshots (give the level-0 file).
+   All levels of a snapshot are in one set of files, which VisIt opens as an AMR mesh.  Before, each level was in its own files, ``<OutputFile>_level00_0000.<step>.silo``, ``<OutputFile>_level01_0000.<step>.silo``, etc.; ``pion-ng``, the analysis tools and pion-reader still read such snapshots (give the level-0 file).
 
 
 .. _nested-grid-change-levels:

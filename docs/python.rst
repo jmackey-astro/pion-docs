@@ -3,23 +3,24 @@
 Using Python to plot simulation
 =========================================
 
-`PyPion <https://github.com/greensh16/PyPion>`_ is a Python library that reads Silo data files from PION simulations and plots the data.
+`pion-reader <https://github.com/jmackey-astro/PyPion-dev>`_ is a Python library that reads Silo data files from PION simulations and plots the data.
+It continues PyPion (the ``pypion`` package), with the module renamed from ``pypion`` to ``pion_reader``.
 It works for 1D, 2D, and 3D data files and for any number of nested-grid levels, with Python 3.
 
 `Silo <https://github.com/LLNL/Silo>`_ is both a scientific database format and a data I/O library, producing machine-independent data files that can be easily shared between different computing architectures.
 The Silo library comes with a python module (``Silo``), but reading PION snapshots with it needs an extra layer of customisation.
-This is what PyPion provides: a set of routines that call functions from the Silo python module to read PION snapshots into numpy arrays and plot them easily and efficiently.
+This is what pion-reader provides: a set of routines that call functions from the Silo python module to read PION snapshots into numpy arrays and plot them easily and efficiently.
 
 
 .. _install_python:
 
-Installing PyPion
+Installing pion-reader
 ----------------------------------
 
-PyPion is installed from `PyPI <https://pypi.org/project/pypion/>`_ with ``pip``, but it also needs the Silo python module, which is not on PyPI and has to be compiled.
+pion-reader is installed from `PyPI <https://pypi.org/project/pion-reader/>`_ with ``pip``, but it also needs the Silo python module, which is not on PyPI and has to be compiled.
 The recommended way is:
 
-1. Create a Python `virtual environment <https://docs.python.org/3/library/venv.html>`_ and install PyPion in it.  Recent Linux distributions and Homebrew do not allow ``pip install`` into the system Python, so a virtual environment is needed.
+1. Create a Python `virtual environment <https://docs.python.org/3/library/venv.html>`_ and install pion-reader in it.  Recent Linux distributions and Homebrew do not allow ``pip install`` into the system Python, so a virtual environment is needed.
 2. With the virtual environment active, compile Silo and its python module with the script ``extra_libraries/install_silo.sh`` from the PION source code (see :ref:`getting-pion`).  The script builds the python module only if it finds the Python development headers (``Python.h``), and it builds it for the ``python3`` that is first in your ``PATH``, i.e. the one in the virtual environment.
 3. Tell the virtual environment where to find the Silo python module.
 
@@ -32,10 +33,10 @@ Debian and Ubuntu
 .. code-block:: bash
 
   $ sudo apt install build-essential cmake wget python3-dev python3-venv
-  $ python3 -m venv ~/pypion-venv
-  $ source ~/pypion-venv/bin/activate
+  $ python3 -m venv ~/pion-venv
+  $ source ~/pion-venv/bin/activate
   $ python -m pip install --upgrade pip
-  $ python -m pip install pypion matplotlib
+  $ python -m pip install pion-reader matplotlib
   $ mkdir -p ~/.cache/silo-build && cd ~/.cache/silo-build
   $ SILO_PREFIX=$HOME/.local/silo bash ~/pion/extra_libraries/install_silo.sh
   $ python -c 'import pathlib, site; p = pathlib.Path(site.getsitepackages()[0]) / "silo_local.pth"; p.write_text(str(pathlib.Path.home() / ".local/silo/lib") + "\n"); print(p)'
@@ -48,7 +49,7 @@ The last command writes a file ``silo_local.pth`` into the virtual environment, 
 If Python later cannot load ``libsilo.so``, add ``export LD_LIBRARY_PATH="$HOME/.local/silo/lib:$LD_LIBRARY_PATH"`` to your shell startup file.
 
 Debian 12/13 and recent Ubuntu versions also have a system package ``python3-silo``.
-It works only with the system Python (or a virtual environment created with ``--system-site-packages``), and it has not been tested with PyPion; older versions of the package (Silo 4.10) do not work.
+It works only with the system Python (or a virtual environment created with ``--system-site-packages``), and it has not been tested with pion-reader; older versions of the package (Silo 4.10) do not work.
 
 macOS
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -58,10 +59,10 @@ Install Apple's command-line tools and `Homebrew <https://brew.sh/>`_ as describ
 .. code-block:: bash
 
   $ brew install python3 cmake wget
-  $ python3 -m venv ~/pypion-venv
-  $ source ~/pypion-venv/bin/activate
+  $ python3 -m venv ~/pion-venv
+  $ source ~/pion-venv/bin/activate
   $ python -m pip install --upgrade pip
-  $ python -m pip install pypion matplotlib
+  $ python -m pip install pion-reader matplotlib
   $ mkdir -p ~/.cache/silo-build && cd ~/.cache/silo-build
   $ bash ~/pion/extra_libraries/install_silo.sh
   $ python -c 'import pathlib, site; p = pathlib.Path(site.getsitepackages()[0]) / "silo_local.pth"; p.write_text(str(pathlib.Path.home() / ".local/silo/lib") + "\n"); print(p)'
@@ -78,14 +79,17 @@ With the virtual environment active, this should print the location of ``Silo.so
 
 .. code-block:: bash
 
-  $ python -c "import Silo; from pypion.ReadData import ReadData; print(Silo.__file__)"
+  $ python -c "import Silo; from pion_reader.ReadData import ReadData; print(Silo.__file__)"
 
-Activate the virtual environment (``source ~/pypion-venv/bin/activate``) every time you open a new terminal to use PyPion.
+Activate the virtual environment (``source ~/pion-venv/bin/activate``) every time you open a new terminal to use pion-reader.
+
+.. versionchanged:: 3.0.0-dev.2
+   PyPion is now published as ``pion-reader`` (version 2.0 and later), and reads snapshots with all levels in one set of files as well as older ones.  The module is called ``pion_reader``: in scripts written for PyPion, replace ``pypion`` by ``pion_reader`` in the imports (e.g. ``from pion_reader.ReadData import ReadData``).  The old ``pypion`` package (1.1 and earlier) cannot read the new snapshots.
 
 
 .. _use_python:
 
-Using PyPion to look at simulation data
+Using pion-reader to look at simulation data
 -----------------------------------------------
 
 The main scripts in the library are:
@@ -110,19 +114,19 @@ Make sure to edit the ``base_path`` variable on line 9 appropriately before tryi
       import matplotlib.pyplot as plt
 
   
-  We import the PyPion library, here using ``ReadData`` module which inherits from the ``SiloHeader_data`` module.  One could also import the ``Plotting_Classes`` module for some higher level functions.
+  We import the pion-reader library, here using ``ReadData`` module which inherits from the ``SiloHeader_data`` module.  One could also import the ``Plotting_Classes`` module for some higher level functions.
   If you installed the Silo python module as described in :ref:`install_python`, Python finds it automatically.
   Otherwise you need to add the directory containing ``Silo.so`` to the python path first, with e.g. ``sys.path.insert(0, "/path/to/silo/lib")``.
 
     .. code-block:: python
 
-      from pypion.ReadData import ReadData
+      from pion_reader.ReadData import ReadData
 
 
 2. Bring in the data:
 
   We're going to plot all the levels of one snapshot here.
-  A snapshot is one file with all levels, ``<OutputFile>_0000.<step>.silo`` (large simulations split it into several files, ``_0001`` etc.; give the ``_0000`` file and PyPion finds the others).
+  A snapshot is one file with all levels, ``<OutputFile>_0000.<step>.silo`` (large simulations split it into several files, ``_0001`` etc.; give the ``_0000`` file and pion-reader finds the others).
   Then choose to read the variable ``Density`` from the snapshot.
   Again you'll need to change the ``data_path``.
 
@@ -141,9 +145,6 @@ Make sure to edit the ``base_path`` variable on line 9 appropriately before tryi
 
   ``data['data']`` is a list with one array for each level.
   Snapshots of nested grids written by PION before version 3.0.0-dev.2 have one file per level; for these, pass a list of the files of all levels instead, e.g. ``ReadData([data_path+'Wind2D_HD_l3n0128_level00_0000.00009216.silo', ..._level01_..., ..._level02_...])``.
-
-  .. note::
-     Reading snapshots with all levels in one file needs PyPion from the ``main`` branch of `PyPion-dev <https://github.com/jmackey-astro/PyPion-dev>`_ until the next release (``pip install git+https://github.com/jmackey-astro/PyPion-dev.git``).
 
 3. Plot the data (here on a log scale, using imshow):
 
@@ -166,7 +167,7 @@ Make sure to edit the ``base_path`` variable on line 9 appropriately before tryi
       plt.show()
 
 
-These are the basics you'll need to plot the simulation data; if you need to do other things like adding a colorbar or reflecting the data about the x-axis then see the Plotting_Classes.py script in the `PyPion repository <https://github.com/jmackey-astro/PyPion-dev>`_.
+These are the basics you'll need to plot the simulation data; if you need to do other things like adding a colorbar or reflecting the data about the x-axis then see the Plotting_Classes.py script in the `pion-reader repository <https://github.com/jmackey-astro/PyPion-dev>`_.
 Here is an example script that makes the same plot as above, but now using the Plotting_Classes.py routines: :download:`plot_pypion2.py <build_scripts/plot_pypion2.py>`.
 
 
@@ -177,7 +178,7 @@ Known issues with Python
 
 There are a couple known issues with the python library.
 
-+ If you run PyPion over ssh without an X server, or in a batch job, use a non-interactive matplotlib backend and save figures with ``plt.savefig()`` instead of ``plt.show()``.  Set the backend before importing ``matplotlib.pyplot``:
++ If you run pion-reader over ssh without an X server, or in a batch job, use a non-interactive matplotlib backend and save figures with ``plt.savefig()`` instead of ``plt.show()``.  Set the backend before importing ``matplotlib.pyplot``:
 
   .. code-block:: python
 

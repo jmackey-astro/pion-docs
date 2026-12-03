@@ -8,8 +8,9 @@ published at https://pion-docs-dev.readthedocs.io from the `dev` branch.
   (usually checked out in `~/code/pion`, with its own `AGENTS.md`).
 - NEMO microphysics library: https://gitlab.git.nrw/jmackey1/nemo
   (usually `~/code/nemo`).
-- PyPion (Python reader for PION snapshots):
-  https://github.com/jmackey-astro/PyPion.
+- pion-reader (Python reader for PION snapshots; continues PyPion, module
+  `pion_reader`, on PyPI as `pion-reader`):
+  https://github.com/jmackey-astro/PyPion-dev.
 
 ## Branches and pull requests
 
@@ -63,7 +64,7 @@ cd docs && /mnt/scratch/claude/sphvenv/bin/sphinx-build -q -b html . /mnt/scratc
   - `command_line.rst`: command-line options;
   - `modules.rst`: microphysics modules and boundary conditions;
   - `nested_grid.rst`, `parallel.rst`, `tests.rst`,
-    `analysis_tools.rst`, `troubleshooting.rst`, `python.rst` (PyPion).
+    `analysis_tools.rst`, `troubleshooting.rst`, `python.rst` (pion-reader).
 - Files for the examples (parameter files, plotting scripts, figures)
   are in `docs/ex-<name>/`, e.g. `docs/ex-nemo/`, `docs/ex-sim-img/`.
   Pages offer them with `:download:` and show figures with `.. figure::`.
@@ -138,8 +139,8 @@ usage messages, which are often out of date.
 - Make initial conditions with `icgen-ug`/`icgen-ng`, and run with
   `mpirun -np N pion-ug ... omp-nthreads=M`. Use a power of 2 for the
   number of MPI processes.
-- PyPion needs the Silo Python module, e.g.
-  `PYTHONPATH=$HOME/.local/silo/lib:/path/to/PyPion/src`.
+- pion-reader needs the Silo Python module, e.g.
+  `PYTHONPATH=$HOME/.local/silo/lib:/path/to/PyPion-dev/src`.
 - Keep test runs in a scratch directory, not in either repository.
 - NEMO runs are expensive, because the microphysics usually limits the
   timestep. Estimate the cost with a short low-resolution run first. Ask
