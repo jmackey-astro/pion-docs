@@ -123,7 +123,10 @@ Option                     Effect
 ``solver=N``               Flux solver: 0 = Lax-Friedrichs, 1 = linear Riemann solver, 2 = exact Riemann
                            solver (HD), 3 = hybrid of 1 and 2 (HD), 4 = Roe solver in conserved
                            variables, 5 = Roe solver in primitive variables (HD), 6 = flux-vector
-                           splitting (HD), 7 = HLLD (MHD), 8 = HLL, 9 = hybrid hydrodynamics solver.
+                           splitting (HD), 7 = HLLD (MHD), 8 = HLL, 9 = hybrid hydrodynamics solver,
+                           10 = HLLC (HD).
+``hlld_fallback=0|1``      HLLD solver only: 1 = use the HLL solver at strong shocks and density jumps,
+                           0 = HLLD everywhere (``HLLD_HLL_fallback`` in the parameter file).
 ``AVtype=N``               Artificial viscosity: 0 = none, 1 = Falle, Komissarov & Joarder (1998),
                            3 = H-correction of Sanders et al. (1998), 4 = both 1 and 3.  This also
                            sets the viscosity parameter to 0.1.

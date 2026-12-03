@@ -104,6 +104,8 @@ Parameter                Default             Description
                                              wave.
 ``glm_par_limiter``      ``0.3``             GLM-MHD only: parameter for the damping of the divergence-cleaning
                                              wave.
+``HLLD_HLL_fallback``    ``1``               HLLD solver (7) only: 1 = use the HLL solver at strong shocks and
+                                             density jumps; 0 = HLLD everywhere (see the notes below).
 =======================  ==================  ==================================================================
 
 There are three types of equations:
@@ -124,15 +126,28 @@ Number  Name                  Equations   Description
 4       ``roe``               HD, MHD     Roe solver in conserved variables
 5       ``roepv``             HD          Roe solver in primitive variables (not recommended)
 6       ``fvs``               HD          flux-vector splitting
-7       ``hlld``              MHD         HLLD solver, switching to HLL where needed for stability
+7       ``hlld``              MHD         HLLD solver (Miyoshi & Kusano 2005), switching to HLL where
+                                          needed for stability (``HLLD_HLL_fallback``)
 8       ``hll``               HD, MHD     HLL solver (diffusive but robust)
 9       ``rcv-hll``           HD          Roe solver in conserved variables, switching to HLL where
                                           there are large density contrasts
+10      ``hllc``              HD          HLLC solver (Toro, Spruce & Speares 1994): as accurate as the
+                                          Roe solver, and cheaper
 ======  ====================  ==========  ==============================================================
 
 Notes:
 
 + The recommended solver for the Euler equations is 9, and for the MHD equations is 7.
++ The HLLD solver (7) uses the more diffusive HLL solver in two cases.
+  With ``HLLD_HLL_fallback 1`` (the default), PION marks cells with strongly converging flow and a large pressure gradient, or with a density jump of more than a factor of 5, and uses HLL at their faces.
+  This makes the solver robust at strong shocks and contact discontinuities, but more diffusive there.
+  With ``HLLD_HLL_fallback 0``, HLLD is used everywhere.
+  In both cases HLL is used at any face where one of the intermediate states of the HLLD solution has a negative density or pressure, which can happen next to strongly magnetised (low-:math:`\beta`) gas.
++ With ``HLLD_HLL_fallback 0``, use the SSP-RK2 time integrator (``TimeIntegrator ssprk2``).
+  The default midpoint integrator can give negative densities at strong contact discontinuities without the fallback (for example in a 3D MHD bow shock), and PION warns about this combination.
+
+  .. versionadded:: 3.0.0-dev.2
+     ``HLLD_HLL_fallback``, the HLL flux for unphysical HLLD intermediate states, and the HLLC solver (10).
 + GAMMA should be in the range (1,2).
 + Spatial and temporal order of accuracy may both be set to 1 or 2, but they should be the same as each other.  The 2nd-order scheme is nearly always more accurate than 1st-order for a given computational expense.
 + The CFL parameter for an unsplit scheme should be <1/ndim.
