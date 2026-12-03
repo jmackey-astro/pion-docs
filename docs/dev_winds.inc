@@ -40,6 +40,7 @@ For each cell, ``add_cell()`` calculates a reference state, which is stored with
 + For an accelerating wind (``WIND_[i]_acceleration 1``, ``set_wind_cell_reference_state_acc()``), the gas is injected with 4 times the isothermal sound speed at the stellar surface, and the velocity follows a :math:`\beta=1` law, :math:`v(r) = v_0 + (v_\infty - v_0)(1-R_\star/r)`.  Outside the wind region the wind is then accelerated by an approximate radiative force (``BC_set_windacc_radflux()``), which is stored in the extra data of each cell within 100 stellar radii and applied as a source term in the hydrodynamics.  This needs ``EP_wind_acceleration 1``.
 + Cells inside the star (:math:`r < R_\star`) are given fixed values (``set_stellar_interior_values()``).
 + The tracers are set to ``WIND_[i]_TR[n]`` (or, for evolving winds, the element mass fractions from the file), and the star's space velocity is added if it moves.
+  With ``WIND_[i]_equilibrium 1`` the ion tracers are replaced by their equilibrium values (``stellar_wind::set_equilibrium_tracers()``, called from ``BC_wind_equilibrium()`` before the cells are set, through ``microphysics_base::Equilibrium_RT()``; NEMO, MPv3 and MPv5-7), recalculated only when its inputs change.
 
 
 Updating the wind every timestep

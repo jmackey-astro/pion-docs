@@ -600,8 +600,9 @@ The parameters, with the units they are given in, are:
 | ``WIND_[i]_acceleration``    | Is the wind accelerated? yes = 1, no = 0   | Default is 0 (inject at v_inf);     |
 |                              |                                            | needs ``EP_wind_acceleration 1``    |
 +------------------------------+--------------------------------------------+-------------------------------------+
-| ``WIND_[i]_equilibrium``     | Set the wind's ion fractions to their      | Default is 0; NEMO only (see        |
-|                              | equilibrium in the star's radiation        | :ref:`ref-nemo`)                    |
+| ``WIND_[i]_equilibrium``     | Set the wind's ion fractions to their      | Default is 0; NEMO, MPv3 and        |
+|                              | equilibrium in the star's radiation        | MPv5-7 (see :ref:`ref-nemo`,        |
+|                              |                                            | :ref:`ref-mpv3`)                    |
 +------------------------------+--------------------------------------------+-------------------------------------+
 
 An evolving wind takes its properties from the evolution table of its star (see :ref:`evolving-stars`), in CGS units; the wind parameters above that the table provides are replaced by the table's values.

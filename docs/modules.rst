@@ -127,6 +127,8 @@ better alternatives are available (cases 7 and 8).
 - Case 8 was used by `Green et al. (2019) <https://scixplorer.org/abs/2019A%26A...625A...4G/abstract>`__ for simulating the bow shock nebula `NGC 7635 <https://en.wikipedia.org/wiki/NGC_7635>`__.
 
 
+.. _ref-mpv3:
+
 MPv3
 ^^^^^^^^^^^^^^^^^^
 
@@ -191,6 +193,24 @@ It requires the following run-time parameters:
    EP_Hydrogen_MassFrac  0.73  # or some appropriate value
    EP_Helium_MassFrac    0.27  # or some appropriate value
    EP_Metal_MassFrac     0.014 # or some appropriate value
+
+**Equilibrium ionisation.**
+MPv3, MPv5, MPv6 and MPv7 can calculate the equilibrium ionisation of hydrogen: the ionised fraction at which ionisation and recombination balance, at fixed internal energy (pressure) and in the radiation field of the ionising sources.
+This is used by two parameters, which need ``EP_chemistry 1``:
+
++ ``WIND_[i]_equilibrium 1`` sets the H\ :sup:`+` fraction of a stellar wind to its equilibrium value just outside the wind region, in the unattenuated radiation of the radiation sources attached to the same star, as for NEMO (see :ref:`ref-nemo`).
+  It is recalculated when the wind or the star's radiation changes, so use it for evolving stars (see :ref:`evolving-stars`).
+  Without it, the wind's H\ :sup:`+` fraction is the value of ``WIND_[i]_TR[n]``.
++ ``EP_MP_init_equilibrium 1`` brings every cell to its equilibrium ionisation at the start of a simulation (see :ref:`ref-nemo`).
+  HII regions without a stellar wind do not need it: the gas starts out of equilibrium, but nothing keeps pushing it away from equilibrium, as a wind does by bringing fresh gas into the domain.
+
+MPv6 and MPv7 have ad hoc thermal models (MPv7 is a two-temperature isothermal model, and has no collisional ionisation), so their equilibrium follows from those models.
+
+.. versionadded:: 3.0.0-dev.2
+   Equilibrium ionisation for MPv3, MPv5, MPv6 and MPv7.
+
+.. versionchanged:: 3.0.0-dev.2
+   The H\ :sup:`+` fraction of a wind is no longer set from ``WIND_[i]_temp`` (neutral below 10\ :sup:`4` K, ionised above 1.5 :math:`\times` 10\ :sup:`4` K): it is ``WIND_[i]_TR[n]``, or the equilibrium value with ``WIND_[i]_equilibrium 1``.
 
 **Publications**
 
@@ -403,8 +423,8 @@ Parameter                      Effect
                                every cell to its equilibrium ionisation in the radiation
                                field, at fixed pressure, alternating with ray-tracing
                                until no ion fraction changes by more than 1e-5 (the
-                               first pass is optically thin).  Default 0.  NEMO only
-                               (NEMO 1.6 or later).
+                               first pass is optically thin).  Default 0.  NEMO (1.6
+                               or later), MPv3 and MPv5-7 (see :ref:`ref-mpv3`).
 =============================  ===========================================================
 
 **Equilibrium ion fractions in winds.**
@@ -415,7 +435,8 @@ there, in the unattenuated radiation of the radiation sources attached to
 the same star (see :ref:`parameter-winds`).  They are recalculated when
 the wind or the star's radiation changes, e.g. for an evolving star
 (see :ref:`evolving-stars`).  Without it, the ion fractions are the
-``WIND_[i]_TR[n]`` values.  NEMO only.
+``WIND_[i]_TR[n]`` values.  This also works with MPv3 and MPv5-7 (see
+:ref:`ref-mpv3`).
 
 **Radiation sources**
 
