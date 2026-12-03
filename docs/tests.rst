@@ -116,6 +116,23 @@ Tests run by ``ctest``:
    * - ``windrt1d-ng``
      - 1D spherical wind and ionising source on 3 levels
      - 1 vs N processes
+   * - ``toro-shocktubes``
+     - Toro's shock tubes 1-5, 1D, with several solvers, slope limiters, viscosities, WENO and HLLC
+     - Reference
+   * - ``kh-mcnally``
+     - Kelvin-Helmholtz instability of McNally et al. (2012), 2D hydro and MHD, also with WENO
+     - Reference
+   * - ``evolving-star-1d``
+     - 1D spherical wind and ionising source (MPv3) of a star with an evolution table, 3 levels
+     - Reference, 1 vs N processes, and timing of the star's events
+   * - ``evolving-star-nemo``
+     - NEMO: ionising source whose spectrum changes with the star's evolution table
+     - Reference, 1 vs N processes, and switching times
+   * - ``stellar-evolution``
+     - Unit test of the evolution tables (reading, interpolation, end modes, events)
+     - Built-in checks
+
+A serial build (``-DPION_PARALLEL=OFF``) runs its own tests, ``serial-<name>``, with the same scripts and reference files from 1-process runs.
 
 Tests that are only build targets (``test-<name>``):
 

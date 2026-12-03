@@ -29,7 +29,7 @@ Started from a review of `docs/` against the PION `devel` source
 - [x] New initial conditions (branch `new-ics`): `KelvinHelmholtzMcNally` (`KH_*`),
       `IsentropicVortex` (`IV_*`), `SmoothWave` (`SW_*`), `SimpleWave`
       (`SiW_amp`).
-- [ ] Tests page: `kh-mcnally`, `toro-shocktubes`, `evolving-star-1d`,
+- [x] Tests page (branch `tests-page`): `kh-mcnally`, `toro-shocktubes`, `evolving-star-1d`,
       `evolving-star-nemo`, `stellar-evolution` are missing.
 - [ ] Benchmark tools in PION `tools/`: `kh_growth/` (KH growth rate),
       `convergence/` (order of accuracy from SmoothWave, SimpleWave,
