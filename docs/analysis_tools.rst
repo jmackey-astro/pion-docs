@@ -208,6 +208,116 @@ It writes the snapshot files ``<OutputFile>_level00_0000.00000000.silo``, ``..._
 + The simulation time of the 3D snapshot is 0.  Stars, wind sources and radiation sources are taken from the 3D parameter file, so set them to match the 2D simulation.
 
 
+.. _benchmark-tools:
+
+Benchmark tools
+---------------
+
+.. versionadded:: 3.0.0-dev.2
+
+The directory ``tools/`` of the source code has scripts that measure the accuracy of the numerical schemes (see :ref:`time-integration`) on standard problems:
+
++ ``tools/kh_growth/``: growth rate of the Kelvin-Helmholtz instability, which shows how much numerical diffusion a scheme has;
++ ``tools/convergence/``: order of accuracy on smooth flows with exact solutions;
++ ``tools/shock_tubes/``: Toro's shock tubes compared with their exact solutions, which shows how well a scheme handles shocks, rarefactions and contacts.
+
+Use them to choose a scheme for a problem, or to check that a change to PION does not make it less accurate.
+The ``ctest`` tests ``kh-mcnally`` and ``toro-shocktubes`` (see :ref:`tests`) only check that the results have not changed; these scripts measure how good the results are.
+
+The scripts need Python 3 with ``numpy`` and the Silo Python module (installed as described in :ref:`python_usage`), and ``matplotlib`` for plots.
+The run scripts use the uniform-grid programs ``pion-ug`` and ``icgen-ug`` of a parallel build, and skip runs that have already finished, so a study can be extended or restarted.
+
+Kelvin-Helmholtz growth rate
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The problem is ``KelvinHelmholtzMcNally`` (McNally, Lyra & Passy 2012): a dense strip moving against lighter gas, with smoothed interfaces and a single-mode seed, so that the growth rate of the instability converges with resolution.
+``kh_growth.py`` measures the amplitude :math:`M` of the seeded mode in every snapshot (eqs. 6-9 of McNally et al.), and reports for each run:
+
++ the growth rate :math:`\sigma`, the slope of :math:`\ln M` in time between :math:`t=0.6` and 1.2 (``--tfit T0 T1``), after the initial transient and before saturation;
++ the time at which :math:`M` reaches 0.1 (``--mthresh``);
++ the mixedness of the dye tracer at the end of the run.
+
+A diffusive scheme damps the instability, so it underestimates :math:`\sigma` and reaches :math:`M=0.1` later, and the error shrinks as the resolution increases.
+
+``run_kh_study.sh`` runs the problem for a set of resolutions and schemes and measures all the runs:
+
+.. code-block:: bash
+
+  $ tools/kh_growth/run_kh_study.sh build /path/to/kh_study HD
+
+The third argument is ``HD`` (Euler equations) or ``MHD`` (GLM-MHD with a field along the flow, ``KH_Bx``).
+Environment variables choose the runs; each takes a list:
+
+================  ================================================================================
+Variable          Meaning (default)
+================  ================================================================================
+``NS``            Resolutions N, for N×N cells (``32 64 128 256``).
+``SOLVERS``       Flux solvers (HD: ``3 4 8 9``; MHD: ``4 7 8``).
+``LIMITERS``      Slope limiters (``0 1 2 3``).
+``AVS``           Artificial viscosity, ``AVtype`` (``0``).
+``OOA``           Order of accuracy, ``ooa=`` (``1 2``): 1st order, or midpoint with linear
+                  reconstruction.
+``SCHEMES``       Instead of ``OOA``: pairs ``timeint:recon``, e.g. ``ssprk2:linear ssprk3:wenoz5``.
+``BX``            MHD: field along the flow (``0.1``).
+``NP``, ``NT``    MPI processes and OpenMP threads per run (``4``, ``2``).
+``PYTHON``        Python with numpy and Silo (``python3``).
+================  ================================================================================
+
+For example, to compare SSP-RK2 with linear reconstruction and van Leer to SSP-RK3 with WENO5-Z, both with the HLLC solver:
+
+.. code-block:: bash
+
+  $ SOLVERS=10 LIMITERS=2 SCHEMES="ssprk2:linear ssprk3:wenoz5" \
+      tools/kh_growth/run_kh_study.sh build /path/to/kh_study HD
+
+Each run is in its own directory, ``<out_dir>/<HD|MHD>_n<N>_s<solver>_l<limiter>_av<AV>_...``, and the results are in ``<out_dir>/summary_<HD|MHD>.txt`` and ``.csv``.
+``plot_kh_study.py`` reads the CSV files and shows :math:`\sigma` and the time of :math:`M=0.1` against resolution, with their errors relative to a reference run (by default the highest-resolution run; ``--ref`` another CSV file, ``--plot`` a figure).
+It only reads runs made with ``OOA``, not with ``SCHEMES``; for those, use the summary files.
+``kh_growth.py`` can also be run on any run directories (``--table`` prints :math:`M(t)`, ``--plot`` draws it).
+
+Order of accuracy
+^^^^^^^^^^^^^^^^^
+
+The scripts in ``tools/convergence/`` compare the density of the last snapshot of each run with the exact cell averages, and print the L1 error and the order of accuracy between runs whose resolution differs by a factor of 2:
+
++ ``smooth_wave_l1.py``: ``SmoothWave`` in 1D or 2D (``--amp``, ``--vx``, ``--xmin``, ``--length`` if the problem's parameters differ from the defaults); run the problem until the wave has moved by a whole number of wavelengths.
++ ``simple_wave_l1.py``: ``SimpleWave``, a nonlinear wave in 1D (``--amp``, ``--gamma``; the default :math:`\gamma` is 1.4); stop the runs before the shock forms.
++ ``vortex_l1.py``: ``IsentropicVortex`` in 2D; run until the vortex is back at the centre of the domain (:math:`t=10` on :math:`[-5,5]^2` with the default velocity).
+
+There is no run script: set up the problem (see :ref:`parameter-file`) with periodic boundaries at several resolutions, e.g. 32, 64, 128 and 256 cells, run each to the same time, and give the run directories to the script:
+
+.. code-block:: bash
+
+  $ python3 tools/convergence/smooth_wave_l1.py sw_n032 sw_n064 sw_n128 sw_n256
+
+Each directory must hold the snapshots of one run.
+What to expect:
+
++ ``SmoothWave`` is linear, so it measures the order of the reconstruction: 2 for ``linear``, more for WENO, as long as the time error is smaller than the spatial one (use ``ssprk3``, and a smaller CFL number for WENO5).
++ ``SimpleWave`` is nonlinear: WENO in primitive variables is only 2nd order, because the primitive variables are reconstructed from averages of the conserved ones; ``ReconVariables char_cons`` gives 3rd order.
++ ``IsentropicVortex`` is 2nd order with every scheme, because the fluxes are evaluated only at the face centres; WENO gives a lower error, not a higher order.
+
+Shock tubes
+^^^^^^^^^^^
+
+``run_st_study.sh`` runs Toro's shock-tube tests (Toro 2009, table 4.1; built into the ``ShockTube`` initial conditions) for a set of solvers, limiters, artificial-viscosity settings and orders, and ``st_compare.py`` compares each run with the exact solution of the Riemann problem:
+
+.. code-block:: bash
+
+  $ tools/shock_tubes/run_st_study.sh build /path/to/st_study
+
+The environment variables ``TESTS`` (Toro test numbers, ``1 3``), ``NS`` (``100 400``), ``SOLVERS`` (``1 2 3 4 8 9``), ``LIMITERS`` (``0 3``), ``AVS`` (``0 1 3``), ``OOA`` (``1 2``), ``NP`` and ``NT`` (``1``, ``1``) choose the runs.
+With ``NDIM=2`` the shock tube is oblique, at an angle ``ANGLE`` (30 degrees) to the grid, which also shows the errors of the multi-dimensional scheme.
+The results are in ``<out_dir>/summary_<1D|2D>.txt``:
+
++ ``L1(rho)``: the mean density error;
++ ``sonic``: the largest density error near the sonic point of a transonic rarefaction (test 1), where solvers without an entropy fix make an unphysical expansion shock;
++ ``s_min``, ``s_max``: the lowest and highest entropy in the rarefaction fan relative to the exact (constant) value; an expansion shock lowers the entropy;
++ ``osc``: spurious oscillations, the total variation of the density in excess of the exact one.
+
+``st_compare.py`` can also be used on its own runs (``--test``, ``--x0`` and ``--angle`` if the directory names do not follow ``run_st_study.sh``), and ``--plot`` draws the density with the exact solution.
+
+
 Other tools
 -----------
 
