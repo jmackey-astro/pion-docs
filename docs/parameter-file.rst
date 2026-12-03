@@ -137,7 +137,7 @@ Number  Name                  Equations   Description
 
 Notes:
 
-+ The recommended solver for the Euler equations is 9, and for the MHD equations is 7.
++ The recommended solver for the Euler equations is 10 (HLLC), and for the MHD equations is 7 (HLLD).
 + The HLLD solver (7) uses the more diffusive HLL solver in two cases.
   With ``HLLD_HLL_fallback 1`` (the default), PION marks cells with strongly converging flow and a large pressure gradient, or with a density jump of more than a factor of 5, and uses HLL at their faces.
   This makes the solver robust at strong shocks and contact discontinuities, but more diffusive there.
