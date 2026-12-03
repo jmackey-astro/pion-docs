@@ -12,6 +12,31 @@ Started from a review of `docs/` against the PION `devel` source
       `examples/sundials-logger/README.md`, say which directory to run
       cmake from; add a note on building outside conda/venv environments
       to the top-level README (as in #27).
+- [ ] Numerical schemes on PION `devel` since 3.0.0-dev.1 (found
+      2026-12-03; none documented yet): `TimeIntegrator`
+      (euler/midpoint/ssprk2/ssprk3), `Reconstruction`
+      (constant/linear/weno3/wenoz3/weno5/wenoz5), `SlopeLimiter`
+      (minmod/van Albada/van Leer/MC), `ReconVariables` (WENO,
+      characteristic variables), `PositivityLimiter` (hydro); command-line
+      `timeint=`, `recon=`, `limiter=`, `reconvars=`, `poslim=`.
+      `OrderOfAccSpace`/`OrderOfAccTime` are now only read if the new
+      names are absent (the table says "required"; `ooa=` deprecated), and
+      the note that both orders "should be the same" is out of date.  Needs
+      the restrictions (midpoint needs linear; WENO Cartesian only; WENO5
+      with SSP-RK3 not on nested grids; thermal conduction not with SSP)
+      and recommendations (KH benchmark: less diffusive limiters with
+      SSP-RK2; midpoint + van Leer/MC fails at strong contacts).
+- [ ] New initial conditions: `KelvinHelmholtzMcNally` (`KH_*`),
+      `IsentropicVortex` (`IV_*`), `SmoothWave` (`SW_*`), `SimpleWave`
+      (`SiW_amp`).
+- [ ] Tests page: `kh-mcnally`, `toro-shocktubes`, `evolving-star-1d`,
+      `evolving-star-nemo`, `stellar-evolution` are missing.
+- [ ] Benchmark tools in PION `tools/`: `kh_growth/` (KH growth rate),
+      `convergence/` (order of accuracy from SmoothWave, SimpleWave,
+      IsentropicVortex), `shock_tubes/` (Toro tests against exact
+      solutions).
+- [x] HLLD: `HLLD_HLL_fallback`, the HLL flux for unphysical HLLD states,
+      HLLC solver 10 (branch `hlld-fallback`, with PION `bugfixes` !61).
 
 ## Done
 
