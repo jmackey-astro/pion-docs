@@ -91,9 +91,19 @@ Parameter                Default             Description
                                              ``i-mhd``; see below.
 ``GAMMA``                required            Adiabatic index of the gas (usually 5/3 = 1.66666666666667).
 ``solver``               ``4``               Flux solver, by number or name; see below.
-``OrderOfAccSpace``      required            Spatial order of accuracy: 1 = piecewise constant; 2 = piecewise
-                                             linear.
-``OrderOfAccTime``       required            Temporal order of accuracy: 1 = first order; 2 = second order.
+``TimeIntegrator``       required            Time integrator: ``euler``, ``midpoint``, ``ssprk2`` or ``ssprk3``
+                                             (see `Time Integration and Reconstruction`_).
+``Reconstruction``       required            Reconstruction of the face states: ``constant``, ``linear``,
+                                             ``weno3``, ``wenoz3``, ``weno5`` or ``wenoz5``.
+``SlopeLimiter``         ``0``               Slope limiter for ``linear`` reconstruction: 0 = minmod, 1 = van
+                                             Albada, 2 = van Leer, 3 = monotonised central (MC).
+``ReconVariables``       ``primitive``       Variables for WENO reconstruction: ``primitive``, ``char_prim`` or
+                                             ``char_cons`` (characteristic variables; Euler equations only).
+``PositivityLimiter``    ``0``               1 = positivity-preserving flux limiter (Euler equations only).
+``OrderOfAccSpace``      --                  Older parameter files, read only if ``Reconstruction`` is missing:
+                                             1 = ``constant``, 2 = ``linear``.
+``OrderOfAccTime``       --                  Older parameter files, read only if ``TimeIntegrator`` is missing:
+                                             1 = ``euler``, 2 = ``midpoint``.
 ``CFL``                  required            Courant-Friedrichs-Lewy number (<1 in 1D, <0.5 in 2D, <0.33 in 3D).
 ``ArtificialViscosity``  required            0 = none; 1 = Falle, Komissarov & Joarder (1998) viscosity;
                                              3 = H-correction of Sanders et al. (1998), which only works with
@@ -149,11 +159,84 @@ Notes:
   .. versionadded:: 3.0.0-dev.2
      ``HLLD_HLL_fallback``, the HLL flux for unphysical HLLD intermediate states, and the HLLC solver (10).
 + GAMMA should be in the range (1,2).
-+ Spatial and temporal order of accuracy may both be set to 1 or 2, but they should be the same as each other.  The 2nd-order scheme is nearly always more accurate than 1st-order for a given computational expense.
 + The CFL parameter for an unsplit scheme should be <1/ndim.
 + Cartesian coordinates are available in 1D, 2D and 3D, with all equations.
 + Cylindrical coordinates are only available in 2D :math:`(z,R)` with rotational symmetry in the :math:`\theta` direction.  The radial coordinate (``y`` axis) should begin at :math:`R=0` and use an axisymmetric boundary condition.
 + Spherical coordinates are only available in 1D (radial coordinate), with reflection symmetry at :math:`r=0`, and only for the Euler equations.
+
+
+.. _time-integration:
+
+Time Integration and Reconstruction
+-----------------------------------------------
+
+.. versionadded:: 3.0.0-dev.2
+   ``TimeIntegrator``, ``Reconstruction``, ``SlopeLimiter``, ``ReconVariables`` and ``PositivityLimiter``.
+   Older parameter files, with ``OrderOfAccTime`` and ``OrderOfAccSpace``, work as before.
+
+PION is a finite-volume code: in each step it reconstructs the state of the gas at both faces of each cell from the cell averages (``Reconstruction``), solves a Riemann problem at each face (``solver``), and advances the cells in time with the fluxes (``TimeIntegrator``).
+Snapshots store the schemes, so a restart uses the same schemes unless they are changed on the command line (``timeint=``, ``recon=``, ``limiter=``, ``reconvars=``, ``poslim=``; see :ref:`command-line`).
+
+**Time integrators** (``TimeIntegrator``, by name or number):
+
+======  ============  ==========================================================================
+Number  Name          Description
+======  ============  ==========================================================================
+0       ``midpoint``  Predictor-corrector scheme: a half step with ``constant`` reconstruction,
+                      then a full step with ``linear`` reconstruction.  Needs ``linear``.
+                      ``OrderOfAccTime 2`` gives this scheme.
+1       ``ssprk2``    Strong-stability-preserving Runge-Kutta, 2nd order (Heun's method): two
+                      stages, each with the full reconstruction.
+2       ``ssprk3``    Strong-stability-preserving Runge-Kutta, 3rd order (Shu & Osher 1988): three
+                      stages.
+3       ``euler``     Forward Euler, 1st order.  With ``constant`` reconstruction this is the
+                      1st-order scheme (``OrderOfAccTime 1``).
+======  ============  ==========================================================================
+
+**Reconstruction** (``Reconstruction``, by name or number):
+
+======  ============  ==========================================================================
+Number  Name          Description
+======  ============  ==========================================================================
+0       ``constant``  Piecewise constant (1st order).
+1       ``linear``    Piecewise linear with the slope limiter ``SlopeLimiter`` (2nd order).
+2       ``weno3``     WENO, 3-cell stencil, Jiang & Shu weights (3rd order in 1D).
+3       ``wenoz3``    WENO-Z, 3-cell stencil, Borges et al. weights.
+4       ``weno5``     WENO, 5-cell stencil, Jiang & Shu weights (5th order in 1D).
+5       ``wenoz5``    WENO-Z, 5-cell stencil.
+======  ============  ==========================================================================
+
+The schemes are 2nd order at best in 2D and 3D, because the fluxes are evaluated at the face centres, but WENO is much less diffusive than ``linear`` at the same resolution.
+
+**Recommendations:**
+
++ ``TimeIntegrator midpoint`` with ``Reconstruction linear`` and ``SlopeLimiter 0`` (minmod) is the old default, and the most robust choice with the midpoint integrator.
++ ``TimeIntegrator ssprk2`` with ``Reconstruction linear`` and a less diffusive limiter (1, van Albada, or 2, van Leer) resolves shear layers and instabilities much better, at about the same cost per step as midpoint.
+  The midpoint integrator is not strong-stability preserving: with van Leer or MC it fails at strong contact discontinuities (for example next to a stellar-wind boundary), while minmod and van Albada survive.
++ MC (``SlopeLimiter 3``) is the least diffusive limiter, and can fail at strong contacts even with ``ssprk2``.
++ ``ssprk3`` is 3rd order in time; it needs three stages per step instead of two.
++ ``euler`` with ``linear`` reconstruction is only 1st order in time, needs CFL of at most 0.5, and is not TVD; PION warns about it.
+
+**Restrictions:**
+
++ ``midpoint`` needs ``Reconstruction linear``.
++ WENO needs Cartesian coordinates.
+  It is not allowed with ``midpoint``; use ``ssprk2`` or ``ssprk3``.
+  ``weno5`` and ``wenoz5`` with ``ssprk3`` are not yet possible on nested grids (they would need 9 ghost layers); use ``ssprk2``.
++ Thermal conduction does not work with ``ssprk2`` and ``ssprk3``.
++ Cells whose WENO stencil touches an internal boundary (e.g. a stellar-wind boundary) use ``linear`` reconstruction.
+  WENO is not positivity preserving: in very hot, low-density gas (wind bubbles) it can fail where ``linear`` survives.
+
+**WENO in characteristic variables** (``ReconVariables``, Euler equations only):
+by default WENO reconstructs the primitive variables (density, pressure, velocity).
+``char_prim`` and ``char_cons`` reconstruct the characteristic variables of the Euler equations instead, which removes most of the oscillations of WENO at strong shocks.
+``char_cons`` is more accurate for smooth flows, but damps the Kelvin-Helmholtz instability at low resolution; ``char_prim`` is the better choice for shear flows.
+``ReconVariables`` has no effect with ``constant`` or ``linear`` reconstruction.
+
+**Positivity-preserving flux limiter** (``PositivityLimiter 1``, Euler equations only):
+where a face flux would make the density or pressure of one of the two cells negative in a stage, PION mixes it with the very diffusive Lax-Friedrichs flux, just enough to keep both positive (Hu, Adams & Shu 2013).
+Elsewhere the fluxes are unchanged.
+This guarantees positive density and pressure with the forward-Euler stages of ``euler``, ``ssprk2`` and ``ssprk3`` for CFL :math:`\leq 1/(2\,\mathrm{ndim})`; PION warns if the CFL number is larger.
 
 
 Computational Grid

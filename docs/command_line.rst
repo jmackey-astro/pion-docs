@@ -119,7 +119,16 @@ Numerical method
 Option                     Effect
 =========================  ==============================================================================
 ``cfl=C``                  CFL number, in the range 0 to 1.
-``ooa=N``                  Order of accuracy in space and time: 1 or 2.
+``timeint=NAME``           Time integrator: ``euler``, ``midpoint``, ``ssprk2`` or ``ssprk3`` (see
+                           :ref:`time-integration`).
+``recon=NAME``             Reconstruction: ``constant``, ``linear``, ``weno3``, ``wenoz3``, ``weno5`` or
+                           ``wenoz5``.
+``limiter=N``              Slope limiter: 0 = minmod, 1 = van Albada, 2 = van Leer, 3 = MC.
+``reconvars=NAME``         Variables for WENO: ``primitive``, ``char_prim`` or ``char_cons`` (Euler
+                           equations only).
+``poslim=0|1``             Positivity-preserving flux limiter (Euler equations only).
+``ooa=N``                  (Deprecated) 1 = ``euler`` with ``constant`` reconstruction; 2 = ``linear``
+                           reconstruction (and ``midpoint`` instead of ``euler``).
 ``solver=N``               Flux solver: 0 = Lax-Friedrichs, 1 = linear Riemann solver, 2 = exact Riemann
                            solver (HD), 3 = hybrid of 1 and 2 (HD), 4 = Roe solver in conserved
                            variables, 5 = Roe solver in primitive variables (HD), 6 = flux-vector
