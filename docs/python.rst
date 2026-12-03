@@ -4,7 +4,9 @@ Using Python to plot simulation
 =========================================
 
 `pion-reader <https://github.com/jmackey-astro/PyPion-dev>`_ is a Python library that reads Silo data files from PION simulations and plots the data.
-It continues PyPion (the ``pypion`` package), with the module renamed from ``pypion`` to ``pion_reader``.
+It is a fork of `PyPion <https://github.com/greensh16/PyPion>`_ by Sam Green (``pypion`` on `PyPI <https://pypi.org/project/pypion/>`_), with the module renamed from ``pypion`` to ``pion_reader``.
+pion-reader contains the updates for the snapshot files of PION 3.0.0-dev.2 and later, which have all levels of a nested grid in one set of files, and it also reads the snapshots of earlier versions of PION.
+Snapshots of PION before 3.0.0-dev.2 can also be read with PyPion.
 It works for 1D, 2D, and 3D data files and for any number of nested-grid levels, with Python 3.
 
 `Silo <https://github.com/LLNL/Silo>`_ is both a scientific database format and a data I/O library, producing machine-independent data files that can be easily shared between different computing architectures.
