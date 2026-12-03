@@ -89,6 +89,15 @@ cd docs && /mnt/scratch/claude/sphvenv/bin/sphinx-build -q -b html . /mnt/scratc
 - Units: cgs, as in PION (cm, g, s, erg). Give times in Myr or kyr in the
   text when that is clearer, with the value in seconds that goes in the
   parameter file.
+- A list item whose text starts with a single letter and a full stop
+  (e.g. an author's initial, `+ C. J. K. Larkin, ...`) is read by RST as a
+  lettered list nested in the item, which indents the rest of the item.
+  Escape the full stop: `+ C\. J. K. Larkin, ...` (as in
+  `publications.rst`). A built page with this problem has `<ol` elements
+  where it should have none.
+- Simple tables: the Edit tool can drop trailing spaces of a matched
+  line, which shifts a table row out of its column; check that the build
+  has no "Malformed table" error after editing a table.
 
 ## Accuracy
 
