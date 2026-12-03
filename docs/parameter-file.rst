@@ -34,7 +34,10 @@ Problem (key value)                Location of source file                  Brie
 ``FieldLoop``, ``FieldLoopVz``,    ``basic_tests.cpp``                      Advection of a magnetic field loop
 ``FieldLoopStatic``
 ``KelvinHelmholtz``,               ``basic_tests.cpp``                      Kelvin-Helmholtz instability tests
-``KelvinHelmholtzStone``
+``KelvinHelmholtzStone``,
+``KelvinHelmholtzMcNally``
+``SmoothWave``, ``SimpleWave``,    ``basic_tests.cpp``                      Smooth flows with known solutions, for measuring
+``IsentropicVortex``                                                        the order of accuracy
 ``LiskaWendroffImplosion``         ``basic_tests.cpp``                      Liska & Wendroff implosion test
 ``OrszagTang``                     ``basic_tests.cpp``                      2D Orszag-Tang vortex
 ``TestCIE``, ``TestMC``            ``basic_tests.cpp``                      1D static tests of the cooling and microphysics
@@ -816,6 +819,27 @@ KelvinHelmholtz
 -------------------------------------------------------------
 
 Sets up a Kelvin-Helmholtz instability test problem (2D): ``KelvinHelmholtz`` is the test of Frank et al. (1996), and ``KelvinHelmholtzStone`` the version of J. Stone (Athena test suite).  No parameters.
+
+``KelvinHelmholtzMcNally`` is the test of McNally, Lyra & Passy (2012): a dense strip moving against two lighter ones, with smoothed interfaces, so that the growth of the instability converges with resolution (2D Cartesian, periodic boundaries, hydro or MHD).
+It is the benchmark of ``tools/kh_growth/`` in the PION repository.
+Optional parameters: ``KH_L``, the smoothing length of the interfaces (0.025, in units of the domain size); ``KH_vy``, the amplitude of the seed perturbation (0.01); ``KH_Bx`` and ``KH_Bz``, a uniform magnetic field along the flow and out of the plane (MHD only, 0); ``KH_cellavg 1`` to set cell averages instead of the values at the cell centres.
+The first tracer, if there is one, marks the dense gas.
+
+.. versionadded:: 3.0.0-dev.2
+   ``KelvinHelmholtzMcNally``, ``SmoothWave``, ``SimpleWave`` and ``IsentropicVortex``.
+
+
+Smooth waves and vortex
+-------------------------------------------------------------
+
+Smooth problems with exact solutions, used to measure the order of accuracy of the numerical schemes (``tools/convergence/`` in the PION repository).
+Use periodic boundaries.
+
++ ``SmoothWave``: a sinusoidal density wave (amplitude ``SW_amp``, 0.2) advected by a uniform flow (``SW_vx``, ``SW_vy``, ``SW_vz``; 1, 0, 0) at constant pressure, optionally with a uniform field ``SW_Bx`` for MHD; Cartesian, 1D to 3D.
+  It returns to its initial state after it has moved by a whole number of wavelengths.
++ ``SimpleWave``: a nonlinear, isentropic sound wave (velocity amplitude ``SiW_amp``, 0.2) that steepens and becomes a shock at :math:`t = L/((\gamma+1)\pi A)`; 1D Cartesian, Euler equations.
++ ``IsentropicVortex``: the isentropic vortex of Shu (1998), strength ``IV_beta`` (5), moving with the background flow (``IV_vx``, ``IV_vy``; 1, 1); 2D Cartesian, Euler equations.
+  On the domain :math:`[-5,5]^2` it returns to its initial state at :math:`t=10`.
 
 
 FieldLoop
