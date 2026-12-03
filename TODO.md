@@ -12,8 +12,8 @@ Started from a review of `docs/` against the PION `devel` source
       `examples/sundials-logger/README.md`, say which directory to run
       cmake from; add a note on building outside conda/venv environments
       to the top-level README (as in #27).
-- [ ] Numerical schemes on PION `devel` since 3.0.0-dev.1 (found
-      2026-12-03; none documented yet): `TimeIntegrator`
+- [x] Numerical schemes on PION `devel` since 3.0.0-dev.1 (found
+      2026-12-03; branch `numerical-schemes`): `TimeIntegrator`
       (euler/midpoint/ssprk2/ssprk3), `Reconstruction`
       (constant/linear/weno3/wenoz3/weno5/wenoz5), `SlopeLimiter`
       (minmod/van Albada/van Leer/MC), `ReconVariables` (WENO,
