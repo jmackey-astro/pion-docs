@@ -79,7 +79,7 @@ Problems during a run
   A cell got a negative density in a hydrodynamics update.
   PION first resets the density and writes a warning ("Reset -ve density"), and only stops if this happens in a cell of the domain that is not covered by a finer level.
   This usually means that the timestep is too large for the flow, e.g. at a strong shock, a strong rarefaction, or a sudden change in the initial conditions.
-  Try a smaller ``CFL``, check that you use the recommended solver (``solver 9`` for the Euler equations, ``solver 7`` for MHD) and artificial viscosity, and check the initial conditions near the cell (it is printed in the log).
+  Try a smaller ``CFL``, check that you use the recommended solver (``solver 10`` for the Euler equations, ``solver 7`` for MHD) and artificial viscosity, and check the initial conditions near the cell (it is printed in the log).
 
 **The run is very slow**
 
