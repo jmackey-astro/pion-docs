@@ -64,14 +64,15 @@ Simulation code
   $ pion-ng <snapshot> [options]
 
 ``<snapshot>`` (required) is the snapshot to start from: the initial snapshot written by ``icgen``, or any later snapshot to restart a simulation.
-For nested grids, give the level-0 file (``..._level00_...``); the other levels are read automatically.
+A snapshot is one set of files, ``<OutputFile>_0000.<step>.silo`` (and ``_0001``, ... for large simulations); give the ``_0000`` file.
+For snapshots of nested grids written before version 3.0.0-dev.2, which have one file per level, give the level-0 file (``..._level00_...``); the other levels are read automatically.
 The file type is found from the file name extension (``.silo`` or ``.fits``).
 
 For example, to run on 4 MPI processes with 8 OpenMP threads each, writing the log to files:
 
 .. code-block:: bash
 
-  $ mpirun -np 4 pion-ng Wind2D_HD_l3n0128_level00_0000.00000000.silo omp-nthreads=8 redirect=log/wind2d
+  $ mpirun -np 4 pion-ng Wind2D_HD_l3n0128_0000.00000000.silo omp-nthreads=8 redirect=log/wind2d
 
 PION stops with an error if it does not recognise an option.
 Options that change a parameter override the value stored in the snapshot (which came from the parameter file), and the new value is saved in the snapshots that this run writes.
@@ -110,6 +111,8 @@ Option                     Effect
                            (4), or ``txtsilo`` (6).  Silo and FITS need PION to be compiled with the
                            matching library.
 ``simulation_time=T``      Reset the simulation time to T seconds.
+``silo_numfiles=N``        Number of files per Silo snapshot (MPI runs; at most one per process).  The
+                           default (0) is one file per :math:`3\times10^7` cells of all levels.
 =========================  ==============================================================================
 
 Numerical method
@@ -205,10 +208,10 @@ So if a run is stopped from outside (e.g. it reaches the time limit of a batch j
 Restarting a simulation
 -----------------------------------
 
-To continue a simulation, run ``pion`` with the last snapshot as the first argument (for nested grids, the level-0 file).
+To continue a simulation, run ``pion`` with the last snapshot as the first argument (its ``_0000`` file; for old snapshots of nested grids, the level-0 file).
 Snapshots contain all the parameters of the simulation, so no parameter file is needed.
 Use the options above to change e.g. the finishing time or the output frequency, for example:
 
 .. code-block:: bash
 
-  $ mpirun -np 4 pion-ng Wind2D_HD_l3n0128_level00_0000.00009216.silo finishtime=1.0e13 opfreq_time=1.0e11 maxwalltime=23.5
+  $ mpirun -np 4 pion-ng Wind2D_HD_l3n0128_0000.00009216.silo finishtime=1.0e13 opfreq_time=1.0e11 maxwalltime=23.5

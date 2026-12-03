@@ -5,6 +5,11 @@ Started from a review of `docs/` against the PION `devel` source
 
 ## Open
 
+- [x] Snapshot files with all levels in one set of Silo files (PION !63):
+      command line, analysis tools (silocompare `all`, silo2fits,
+      map-2d-to-3d), nested grids (VisIt AMR), PyPion, Wind2D example,
+      parallel runs, developer guide (file layout), tests (branch
+      `silo-one-file`).
 - [ ] Post-processing with TORUS: a section with example parameter files
       and run scripts (waiting for notes from JM).  `silo2fits`, which
       TORUS needs, is documented (#28).

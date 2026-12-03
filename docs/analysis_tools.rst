@@ -29,7 +29,7 @@ PION's tests use it to compare their results with reference snapshots (see :ref:
 
 .. code-block:: bash
 
-  $ mpirun -np 1 ./silocompare <dir1> <file1> <dir2> <file2> <level> <outfile> <optype> [<tolerances>]
+  $ mpirun -np 1 ./silocompare <dir1> <file1> <dir2> <file2> <level|all> <outfile> <optype> [<tolerances>]
 
 ``<dir1>`` and ``<dir2>``
   The directories of the two snapshots (``.`` for the current directory).
@@ -38,9 +38,10 @@ PION's tests use it to compare their results with reference snapshots (see :ref:
   The names of the snapshots, or the beginning of the names: ``silocompare`` compares every ``.silo`` file in ``<dir1>`` whose name starts with ``<file1>`` with the file in the same position (in alphabetical order) of the list for ``<dir2>``.
   To compare a single pair of snapshots, give their full names.
 
-``<level>``
-  The grid level of the snapshots (0 for a uniform grid).
-  For a nested grid, compare each level separately, with the files of that level (``..._level01_...`` for level 1).
+``<level|all>``
+  The grid level to compare (0 for a uniform grid), or ``all`` to compare every level of a nested grid in turn.
+  The snapshots can be in either layout: one set of files for all levels (since 3.0.0-dev.2), or one file per level (older snapshots; give the level-0 files with ``all``, or the files of the level).
+  With ``all``, the output files get ``_l<LL>`` in their names, and the result of each level is followed by a summary line.
 
 ``<outfile>``
   The base name of the output file.
@@ -57,14 +58,14 @@ PION's tests use it to compare their results with reference snapshots (see :ref:
   A third number, ``<tracer-abs-tol>``, leaves out tracers whose difference is below this value in every cell.
   For optype 3, the integrals count as the same if their relative differences are below ``<tol>`` (default :math:`10^{-10}`).
 
-With optypes 2 and 3, the last line of the output is ``RESULTS ARE THE SAME ...`` or ``RESULTS DIFFER ...``; the exit code is 0 in both cases.
+With optypes 2 and 3, the result of each level is a line ``level <L>: RESULTS ARE THE SAME ...`` or ``level <L>: RESULTS DIFFER ...``, and with ``all`` the last line is ``ALL LEVELS: RESULTS ARE THE SAME`` or ``ALL LEVELS: RESULTS DIFFER``; the exit code is 0 in all cases.
 The variables are numbered in the order in which they are stored: density, pressure, the three velocity components, the three magnetic-field components (MHD), :math:`\psi` (GLM-MHD), and then the tracers.
 
-For example, to check that a simulation gives the same result with 1 and 4 MPI processes (run in directories ``np1/`` and ``np4/``):
+For example, to check that a simulation gives the same result with 1 and 4 MPI processes (run in directories ``np1/`` and ``np4/``), on all levels:
 
 .. code-block:: bash
 
-  $ mpirun -np 1 ./silocompare np1 Test_0000.00000100.silo np4 Test_0000.00000100.silo 0 cmp 2 | tail -3
+  $ mpirun -np 1 ./silocompare np1 Test_0000.00000100.silo np4 Test_0000.00000100.silo all cmp 2 | grep RESULTS
 
 and to look at where two snapshots differ, write the difference snapshot ``diff.00000.silo`` and open it with VisIt or PyPion:
 
@@ -89,7 +90,8 @@ For each snapshot it writes one FITS file, or one for each level of a nested gri
 
 ``<input-dir>`` and ``<input-file>``
   The directory of the snapshots, and the beginning of their names: all ``.silo`` files in ``<input-dir>`` whose names start with ``<input-file>`` are converted.
-  For a nested grid give the name of the level-0 files, e.g. ``MyRun_level00``: each level-0 snapshot is converted together with all of its finer levels.
+  Give the beginning of the names of the first files of the snapshots, e.g. ``MyRun_0000`` (so that the other files of large snapshots, ``_0001`` etc., are not converted on their own); every level of a nested grid is converted.
+  For snapshots of nested grids written before version 3.0.0-dev.2, which have one file per level, give the name of the level-0 files, e.g. ``MyRun_level00``.
 
 ``<output-dir>`` and ``<output-file>``
   The directory for the FITS files, and the beginning of their names.
@@ -103,7 +105,7 @@ For example:
 .. code-block:: bash
 
   $ mkdir fits
-  $ mpirun -np 1 ./silo2fits . MyRun_level00 fits MyRun
+  $ mpirun -np 1 ./silo2fits . MyRun_0000 fits MyRun
 
 Each FITS file has:
 
@@ -116,7 +118,7 @@ For example, for a simulation with two sources:
 
 .. code-block:: none
 
-  Text data for simulation MyRun_level00
+  Text data for simulation MyRun_0000
 
   ## GRID PROPERTIES ##
   Xmin 0.000000e+00  cm
@@ -195,12 +197,12 @@ For example, a 2D simulation of a wind bubble can be continued in 3D to follow i
   $ mpirun -np 1 ./map-2d-to-3d <2d-snapshot> <3d-parameter-file> [omp-nthreads=N]
 
 ``<2d-snapshot>``
-  The 2D snapshot; for a nested grid, the level-0 file (the finer levels are read too).
+  The 2D snapshot (its ``_0000`` file; for snapshots of nested grids written before version 3.0.0-dev.2, the level-0 file).
 
 ``<3d-parameter-file>``
   A parameter file for the 3D simulation, which sets the 3D grid (uniform or nested), the output file name, the microphysics, etc., as for ``icgen`` (see :ref:`parameter-file`).
 
-It writes the snapshot files ``<OutputFile>_level00_0000.00000000.silo``, ``..._level01_...``, etc., with the name ``OutputFile`` from the 3D parameter file, which can then be run with ``pion-ng`` like the output of ``icgen-ng``.
+It writes the snapshot ``<OutputFile>_0000.00000000.silo``, with the name ``OutputFile`` from the 3D parameter file, which can then be run with ``pion-ng`` like the output of ``icgen-ng``.
 
 + The :math:`z`-axis of the 2D grid becomes the :math:`z`-axis of the 3D grid, and each 3D cell at :math:`(x,y,z)` gets the values of the finest 2D cell at :math:`(z, R=\sqrt{x^2+y^2})`, without interpolation.  The velocity and magnetic field are rotated into Cartesian components.
 + The 3D simulation must use the same equations and the same tracers as the 2D one (``map-2d-to-3d`` stops with an error otherwise).

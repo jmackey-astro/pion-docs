@@ -90,7 +90,6 @@ Using PyPion to look at simulation data
 
 The main scripts in the library are:
 
-+ :code:`argparse_command.py` - Saves the options entered into the command line when a python script is run. 
 + :code:`SiloHeader_data.py` - Which opens the silo file and reads all of the important header variables (eg. sim_time, xmax, xmin, etc.).
 + :code:`ReadData.py` - Opens the directory in the silo (or vtk, or fits) file and reads the requested variable data (eg. density, temp, etc.).
 + :code:`Plotting_Classes.py` - Sets up a plotting function and the figure.
@@ -122,24 +121,29 @@ Make sure to edit the ``base_path`` variable on line 9 appropriately before tryi
 
 2. Bring in the data:
 
-  We're going to plot all the levels from 1 timestep here, so create an array with the location and name of these 3 files.
-  Then pass this array into the Plotting_Classes, and choose to read the variable ``Density`` from the snapshots.
+  We're going to plot all the levels of one snapshot here.
+  A snapshot is one file with all levels, ``<OutputFile>_0000.<step>.silo`` (large simulations split it into several files, ``_0001`` etc.; give the ``_0000`` file and PyPion finds the others).
+  Then choose to read the variable ``Density`` from the snapshot.
   Again you'll need to change the ``data_path``.
 
     .. code-block:: python 
 
       data_path='/Users/jm/Documents/CODE/pion-dev/test/problems/Wind2D/'
-      files = ( data_path+'Wind2D_HD_l3n0128_level00_0000.00009216.silo',
-                data_path+'Wind2D_HD_l3n0128_level01_0000.00009216.silo',
-                data_path+'Wind2D_HD_l3n0128_level02_0000.00009216.silo')
+      snapshot = data_path+'Wind2D_HD_l3n0128_0000.00009216.silo'
 
-      read_data = ReadData(files)
+      read_data = ReadData(snapshot)
       param = 'Density'
       data = read_data.get_2Darray(param)
       density = data['data']
       lim_max = data['max_extents'] * u.cm
       lim_min = data['min_extents'] * u.cm
       sim_time = (data['sim_time']*u.s).to(u.Myr)
+
+  ``data['data']`` is a list with one array for each level.
+  Snapshots of nested grids written by PION before version 3.0.0-dev.2 have one file per level; for these, pass a list of the files of all levels instead, e.g. ``ReadData([data_path+'Wind2D_HD_l3n0128_level00_0000.00009216.silo', ..._level01_..., ..._level02_...])``.
+
+  .. note::
+     Reading snapshots with all levels in one file needs PyPion from the ``main`` branch of `PyPion-dev <https://github.com/jmackey-astro/PyPion-dev>`_ until the next release (``pip install git+https://github.com/jmackey-astro/PyPion-dev.git``).
 
 3. Plot the data (here on a log scale, using imshow):
 
@@ -162,7 +166,7 @@ Make sure to edit the ``base_path`` variable on line 9 appropriately before tryi
       plt.show()
 
 
-These are the basics you'll need to plot the simulation data; if you need to do other things like adding a colorbar or reflecting the data about the x-axis then see the Plotting_Classes.py script in the `PyPion repository <https://github.com/greensh16/PyPion>`_.
+These are the basics you'll need to plot the simulation data; if you need to do other things like adding a colorbar or reflecting the data about the x-axis then see the Plotting_Classes.py script in the `PyPion repository <https://github.com/jmackey-astro/PyPion-dev>`_.
 Here is an example script that makes the same plot as above, but now using the Plotting_Classes.py routines: :download:`plot_pypion2.py <build_scripts/plot_pypion2.py>`.
 
 

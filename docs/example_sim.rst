@@ -60,7 +60,7 @@ Execute the following commands to set the simulation running:
 .. code-block:: bash 
 
   $ mpirun -np 2 ../../../build/icgen-ng params_Wind2D_HD_l3n0128.txt
-  $ mpirun -np 4 ../../../build/pion-ng Wind2D_HD_l3n0128_level00_0000.00000000.silo
+  $ mpirun -np 4 ../../../build/pion-ng Wind2D_HD_l3n0128_0000.00000000.silo
 
 
 .. _pion-icgen-stdout:
@@ -72,14 +72,14 @@ Execute the following commands to set the simulation running:
   Screenshot of setting up initial conditions.
 
 
-The first command sets up the initial conditions (here using 2 MPI processes) and saves an initial snapshot in the current directory in SILO format.  If the command worked, you should see some output like that shown in :numref:`pion-icgen-stdout`, and 3 silo files should be present:
+The first command sets up the initial conditions (here using 2 MPI processes) and saves an initial snapshot in the current directory in SILO format.  If the command worked, you should see some output like that shown in :numref:`pion-icgen-stdout`, and the snapshot file, with all 3 levels of the nested grid, should be present:
 
 .. code-block:: bash 
 
-  jm@mackey-nuc:~/code/pion/test_problems/Wind2D$ ls -l Wind2D_HD_l3n0128_level0*.00000000.silo
-  -rw-r--r-- 1 jm jm 1064893 May 13 15:44 Wind2D_HD_l3n0128_level00_0000.00000000.silo
-  -rw-r--r-- 1 jm jm 1064893 May 13 15:44 Wind2D_HD_l3n0128_level01_0000.00000000.silo
-  -rw-r--r-- 1 jm jm 1064893 May 13 15:44 Wind2D_HD_l3n0128_level02_0000.00000000.silo
+  $ ls Wind2D_HD_l3n0128_*.silo
+  Wind2D_HD_l3n0128_0000.00000000.silo
+
+(Snapshots written by PION before version 3.0.0-dev.2 have one file per level instead, ``Wind2D_HD_l3n0128_level00_0000.00000000.silo`` etc.)
 
 
 .. _pion-wind2d-run:
@@ -90,7 +90,7 @@ The first command sets up the initial conditions (here using 2 MPI processes) an
    
   Screenshot of running a 2D bow-shock simulation.
 
-The second command calls ``pion-ng``, running on 4 cores (MPI processes), with the level-0 data snapshot as the command-line argument.
+The second command calls ``pion-ng``, running on 4 cores (MPI processes), with the snapshot as the command-line argument.
 Both programs take optional arguments, for example to set the number of OpenMP threads or to write the log to a file; see :ref:`command-line`.
 This runs the simulation, and you should see output on screen like in :numref:`pion-wind2d-run`.
 
@@ -98,22 +98,12 @@ The simulation is set to run until :math:`t=3.156\times10^{12}\,\mathrm{s}` (100
 
 .. code-block:: bash 
 
-  jm@mackey-nuc:~/code/pion/test_problems/Wind2D$ ls Wind2D_HD_l3n0128_level0*.0000*
-  Wind2D_HD_l3n0128_level00_0000.00000000.silo  Wind2D_HD_l3n0128_level01_0000.00005120.silo
-  Wind2D_HD_l3n0128_level00_0000.00001024.silo  Wind2D_HD_l3n0128_level01_0000.00006144.silo
-  Wind2D_HD_l3n0128_level00_0000.00002048.silo  Wind2D_HD_l3n0128_level01_0000.00007168.silo
-  Wind2D_HD_l3n0128_level00_0000.00003072.silo  Wind2D_HD_l3n0128_level01_0000.00008192.silo
-  Wind2D_HD_l3n0128_level00_0000.00004096.silo  Wind2D_HD_l3n0128_level01_0000.00009216.silo
-  Wind2D_HD_l3n0128_level00_0000.00005120.silo  Wind2D_HD_l3n0128_level02_0000.00000000.silo
-  Wind2D_HD_l3n0128_level00_0000.00006144.silo  Wind2D_HD_l3n0128_level02_0000.00001024.silo
-  Wind2D_HD_l3n0128_level00_0000.00007168.silo  Wind2D_HD_l3n0128_level02_0000.00002048.silo
-  Wind2D_HD_l3n0128_level00_0000.00008192.silo  Wind2D_HD_l3n0128_level02_0000.00003072.silo
-  Wind2D_HD_l3n0128_level00_0000.00009216.silo  Wind2D_HD_l3n0128_level02_0000.00004096.silo
-  Wind2D_HD_l3n0128_level01_0000.00000000.silo  Wind2D_HD_l3n0128_level02_0000.00005120.silo
-  Wind2D_HD_l3n0128_level01_0000.00001024.silo  Wind2D_HD_l3n0128_level02_0000.00006144.silo
-  Wind2D_HD_l3n0128_level01_0000.00002048.silo  Wind2D_HD_l3n0128_level02_0000.00007168.silo
-  Wind2D_HD_l3n0128_level01_0000.00003072.silo  Wind2D_HD_l3n0128_level02_0000.00008192.silo
-  Wind2D_HD_l3n0128_level01_0000.00004096.silo  Wind2D_HD_l3n0128_level02_0000.00009216.silo
+  $ ls Wind2D_HD_l3n0128_*.silo
+  Wind2D_HD_l3n0128_0000.00000000.silo  Wind2D_HD_l3n0128_0000.00005120.silo
+  Wind2D_HD_l3n0128_0000.00001024.silo  Wind2D_HD_l3n0128_0000.00006144.silo
+  Wind2D_HD_l3n0128_0000.00002048.silo  Wind2D_HD_l3n0128_0000.00007168.silo
+  Wind2D_HD_l3n0128_0000.00003072.silo  Wind2D_HD_l3n0128_0000.00008192.silo
+  Wind2D_HD_l3n0128_0000.00004096.silo  Wind2D_HD_l3n0128_0000.00009216.silo
 
 
 Looking at the results
@@ -125,17 +115,14 @@ You have at least two options, using python to read in the data and plotting wit
 We'll describe using VisIt here, but there is more information on reading and plotting snapshots using python in :ref:`python_usage`.
 Here are the steps for plotting the simulation data with VisIt:
 
-+ Open level-0 data using the File->Open dialog.
-+ Add ``Pseudocolor`` plot of variable ``Density``
-+ Open level-1 data using the File->Open dialog.
-+ Add ``Pseudocolor`` plot of variable ``Density``
-+ Open level-2 data using the File->Open dialog.
-+ Add ``Pseudocolor`` plot of variable ``Density``
-+ If a pop-up box asks if you want to create a database correlation, click yes.  If not, then go to ``Controls->Database Correlations`` and create a new correlation between the three databases.  This allows you to step all levels forward in time in sync with each other.
++ Open the snapshots using the File->Open dialog (VisIt groups the files ``Wind2D_HD_l3n0128_0000.*.silo`` into one database with a time series).
++ Add a ``Pseudocolor`` plot of variable ``Density``.  VisIt shows all levels of the nested grid together, as an AMR mesh, with the cells that are covered by a finer level hidden.
 + Click ``Draw``
-+ Open the ``PlotAtts->Pseudocolor`` dialog with all three plots selected in the ``Plots`` window.
-+ Change the scale to Log, and set Minimum and Maximum values to ``1e-27`` and ``1e-23``, respectively.  Click ``Apply``.  This sets the plots for all 3 levels to use the same scale.
++ Open the ``PlotAtts->Pseudocolor`` dialog, change the scale to Log, and set Minimum and Maximum values to ``1e-27`` and ``1e-23``, respectively.  Click ``Apply``.
 + You should be able to use the playback arrows on the GUI to step between different snapshots.
++ To look at single levels, use the ``levels`` subset (``Controls->Subset``) to switch levels on and off, or plot the variables of one level, e.g. ``level_01/Density``.
+
+(For snapshots written by PION before version 3.0.0-dev.2, open the files of each level as separate databases, add a plot for each, and create a database correlation between them in ``Controls->Database Correlations``.)
 
 A python script that performs these steps can be :download:`downloaded from here <ex-sim-img/visit_commands.py>` and, when saved in the same directory as the silo snapshots, can be run via
 
@@ -143,7 +130,7 @@ A python script that performs these steps can be :download:`downloaded from here
 
   $ visit -s visit_commands.py
 
-This starts the VisIt graphical interface, opens the three levels of the snapshots, and sets up the plots as described above.
+This starts the VisIt graphical interface, opens the snapshots, and sets up the plot as described above.
 
 :numref:`visit-wind2d-t000` shows a screenshot of the gas density in the initial conditions for this simulation, using the above python script for setting the display parameters.  The inner 75% of the wind boundary region is set to a very low density (:math:`10^{-31} \,\mathrm{g\,cm}^{-3}`) and the outer 25% to the values appropriate for a freely expanding flow at the wind terminal velocity.
 The symmetry axis is the :math:`x`-axis, which corresponds to :math:`\hat{z}` in cylindrical coordinates, and the :math:`y`-axis is the radial direction :math:`\hat{R}`.
