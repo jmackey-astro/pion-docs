@@ -31,7 +31,7 @@ Started from a review of `docs/` against the PION `devel` source
       (`SiW_amp`).
 - [x] Tests page (branch `tests-page`): `kh-mcnally`, `toro-shocktubes`, `evolving-star-1d`,
       `evolving-star-nemo`, `stellar-evolution` are missing.
-- [ ] Benchmark tools in PION `tools/`: `kh_growth/` (KH growth rate),
+- [x] Benchmark tools in PION `tools/` (branch `benchmark-tools`): `kh_growth/` (KH growth rate),
       `convergence/` (order of accuracy from SmoothWave, SimpleWave,
       IsentropicVortex), `shock_tubes/` (Toro tests against exact
       solutions).
