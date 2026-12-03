@@ -3,7 +3,7 @@
 Analysis tools
 ==============
 
-Most analysis of PION snapshots is done in Python, with PyPion (see :ref:`python_usage`), or with VisIt.
+Most analysis of PION snapshots is done in Python, with pion-reader (see :ref:`python_usage`), or with VisIt.
 PION also has a few command-line programs for working with snapshots, in the directory ``analysis/`` of the source code.
 This page describes four of them:
 
@@ -67,7 +67,7 @@ For example, to check that a simulation gives the same result with 1 and 4 MPI p
 
   $ mpirun -np 1 ./silocompare np1 Test_0000.00000100.silo np4 Test_0000.00000100.silo all cmp 2 | grep RESULTS
 
-and to look at where two snapshots differ, write the difference snapshot ``diff.00000.silo`` and open it with VisIt or PyPion:
+and to look at where two snapshots differ, write the difference snapshot ``diff.00000.silo`` and open it with VisIt or pion-reader:
 
 .. code-block:: bash
 
@@ -181,7 +181,7 @@ followed by one line per cell with the position of the cell centre, the primitiv
 Despite the header, there is no temperature column; for MHD there is one extra column at the end, the total pressure :math:`p_g + B^2/2`.
 In 2D and 3D an empty line separates the rows of cells, as gnuplot expects for ``splot``.
 
-``silo2text`` only works for uniform grids and for level 0 of nested grids; for the finer levels of a nested grid use PyPion.
+``silo2text`` only works for uniform grids and for level 0 of nested grids; for the finer levels of a nested grid use pion-reader.
 
 
 .. _map-2d-to-3d:
@@ -324,5 +324,5 @@ Other tools
 -----------
 
 The directory ``analysis/`` also contains ``projection2D``, which calculates projected images (column densities, emission measure, H\ :math:`\alpha`, X-ray and radio emission) of 2D axisymmetric simulations.
-It was written for specific projects, is not maintained, and is not described here: PyPion and `yt <https://yt-project.org/>`_ are better tools for most analysis.
+It was written for specific projects, is not maintained, and is not described here: pion-reader and `yt <https://yt-project.org/>`_ are better tools for most analysis.
 Older tools that no longer work are in ``analysis/zz_deprecated/``.
