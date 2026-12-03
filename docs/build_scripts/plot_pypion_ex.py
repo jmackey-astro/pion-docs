@@ -11,9 +11,9 @@ sys.path.insert(0,"/Users/jm/.local/silo/lib")
 from pypion.ReadData import ReadData
 
 data_path='/Users/jm/Documents/CODE/pion-dev/test/problems/Wind2D/'
-files = ( data_path+'Wind2D_HD_l3n0128_level00_0000.00009216.silo',
-          data_path+'Wind2D_HD_l3n0128_level01_0000.00009216.silo',
-          data_path+'Wind2D_HD_l3n0128_level02_0000.00009216.silo')
+# one file with all levels (PION since 3.0.0-dev.2); for older snapshots
+# give a list of the files of all levels (..._level00_..., _level01_, ...)
+files = data_path+'Wind2D_HD_l3n0128_0000.00009216.silo'
 
 read_data = ReadData(files)
 param = 'Density'

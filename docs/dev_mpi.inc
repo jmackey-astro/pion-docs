@@ -98,5 +98,26 @@ Parallel input/output (read from/write to disk)
 The only parallel I/O implementation that is optimised for speed uses the Silo library and its PMPIO interface (``dataIO/dataio_silo_MPI.cpp``).
 This takes a round-robin approach to reading and writing data: the MPI processes are divided into groups, one for each output file, and only one process per group writes to its file at any one time.
 When it is finished, it passes on a `baton` to the next process in its group, which then reads/writes its data, and so on.
-The number of files is about one per :math:`3\times10^7` cells of a level, and at most one per process, so most snapshots have one file per level.
-Each level of the nested grid is written to its own file(s), and all data on all levels is saved.
+The number of files is about one per :math:`3\times10^7` cells of all levels together, and at most one per process (``silo_numfiles=N`` on the command line sets it), so most snapshots are a single file.
+All levels of a nested grid are written in one PMPIO session: each process writes its block of every level while it holds the baton.
+All collective operations (gathering the extents and cell counts of the blocks) happen before the first process takes the baton.
+
+.. versionchanged:: 3.0.0-dev.2
+   All levels of a snapshot are in one set of files; before, each level had its own files (``_levelLL`` in the name).
+
+**Snapshot files** (``silo_format 2`` in ``/header``).
+A snapshot is the files ``<base>_GGGG.<step>.silo``, with ``GGGG`` the PMPIO group (``_0000`` also for serial runs, which write the same files as an MPI run on one process).
+Each file contains:
+
++ ``/header``: the simulation parameters, ``NUM_FILES``, ``MPI_nproc`` and ``silo_format``;
++ ``/level_LL`` for each level: ``grid_level``, ``level_xmin``, ``level_xmax``, and the level's multimesh ``MultiMesh`` and multivars (one per variable) over its blocks;
++ ``/level_LL/rank_RRRR_domain_DDDD``: one block (the sub-domain of process ``RRRR``, number ``DDDD`` in its file), with a quadmesh ``unigridRRRR`` and a quadvar per variable.
+
+The ``_0000`` file also has, in ``/``, an AMR multimesh ``mesh`` over all blocks of all levels, with multivars over it, and the Silo mesh-region-grouping tree that VisIt uses for AMR meshes: ``amr_tree`` (region ``amr_decomp`` with ``levels`` and ``patches``), the groupel maps ``amr_lvlMaps`` (blocks of each level) and ``amr_chldMaps`` (blocks of the next level that overlap each block), and the variables ``amr_ratios`` (refinement ratio of each level) and ``amr_ijkExts`` (index extents of each block).
+The names follow VisIt's Silo reader and Silo's example ``tests/add_amr_mrgtree.c``.
+The structure is the same in 1D, 2D and 3D.
+Blocks in other files are named ``<file>:<path>``.
+
+The serial writer (``dataio_silo``) and the MPI writer (``dataio_silo_pllel``) share the functions that write this layout (``write_header_dir()``, ``write_level_info()``, ``write_block()``, ``write_multimeshes()``).
+The readers find the layout with ``read_file_layout()``, and ``read_level_domains()`` reads every block of a level onto the part of the local grid that it overlaps, so any number of processes (or a serial run) can read a snapshot written by any number of processes.
+Old snapshots with one set of files per level are still read.

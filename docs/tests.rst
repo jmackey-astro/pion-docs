@@ -48,7 +48,7 @@ How results are checked
 
 There are two kinds of test:
 
-+ **Reference solution**: the final snapshot is compared with a reference snapshot in ``test/data/`` by ``silocompare``.  Most tests compare every cell: the relative L1 difference of each variable must be below :math:`10^{-10}`, and the relative difference in every cell below :math:`10^{-4}`.  Radiation-hydrodynamics results are not reproducible cell-by-cell on different computers, so those tests compare volume-integrated quantities (mass, momentum, energies and tracer masses) instead.
++ **Reference solution**: the final snapshot is compared with a reference snapshot in ``test/data/`` by ``silocompare`` (for nested grids, all levels in one call, ``silocompare ... all``).  Most tests compare every cell: the relative L1 difference of each variable must be below :math:`10^{-10}`, and the relative difference in every cell below :math:`10^{-4}`.  Radiation-hydrodynamics results are not reproducible cell-by-cell on different computers, so those tests compare volume-integrated quantities (mass, momentum, energies and tracer masses) instead.
 + **Parallel consistency**: the simulation is run on 1 MPI process and on N processes (default 4), usually with 2 OpenMP threads each, and the results must be the same.  These tests have no reference solution; they check the MPI communication, which is where bugs that depend on the number of processes appear.
 
 When a change to PION is meant to change the results (e.g. a bug fix), the reference snapshots have to be made again.
@@ -101,6 +101,9 @@ Tests run by ``ctest``:
    * - ``rhd-2d-2src``
      - 2D cylindrical, two ionising sources at different positions (MPv3)
      - 1 vs N processes
+   * - ``silo-format``
+     - Snapshot files: 2D MHD blast wave on 2 levels written by 4 processes into 2 files, restarted with 1 and 2 processes
+     - 1 vs 2 processes (bit-identical, all levels), and the run without restart
    * - ``nested-mhd-bw``
      - 2D MHD blast wave on 2 levels
      - Reference (each level)
@@ -132,7 +135,7 @@ Tests run by ``ctest``:
      - Unit test of the evolution tables (reading, interpolation, end modes, events)
      - Built-in checks
 
-A serial build (``-DPION_PARALLEL=OFF``) runs its own tests, ``serial-<name>``, with the same scripts and reference files from 1-process runs.
+A serial build (``-DPION_PARALLEL=OFF``) runs its own tests, ``serial-<name>``, with the same scripts.  Serial runs write the same snapshot files as MPI runs (``_0000`` in the names) and read files written by any number of processes; the reference files of the old layout (one file per level) were written by 1 process, because the serial ``silocompare`` reads such files only if they have one domain.
 
 Tests that are only build targets (``test-<name>``):
 

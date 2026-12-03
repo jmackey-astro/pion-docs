@@ -72,7 +72,7 @@ On a workstation or laptop, start a parallel run with ``mpirun`` (or ``mpiexec``
 .. code-block:: bash
 
   $ mpirun -np 4 ./icgen-ng params.txt omp-nthreads=2
-  $ mpirun -np 4 ./pion-ng MyRun_level00_0000.00000000.silo omp-nthreads=2
+  $ mpirun -np 4 ./pion-ng MyRun_0000.00000000.silo omp-nthreads=2
 
 With binding, give each process as many cores as it has threads.
 With Open MPI, ``--map-by slot:PE=N --bind-to core`` binds each process to ``N`` cores; ``--bind-to core`` on its own binds each process to a single core, so that all of its threads share one core.
@@ -83,7 +83,7 @@ With Open MPI, ``--map-by slot:PE=N --bind-to core`` binds each process to ``N``
   $ export OMP_PLACES=cores OMP_PROC_BIND=close
   $ mpirun -np 4 --map-by slot:PE=10 --bind-to core --report-bindings \
       -x OMP_PLACES -x OMP_PROC_BIND \
-      ./pion-ng MyRun_level00_0000.00000000.silo omp-nthreads=10
+      ./pion-ng MyRun_0000.00000000.silo omp-nthreads=10
 
 
 Batch jobs (Slurm)
@@ -125,4 +125,4 @@ Log files and output
 --------------------
 
 + With ``redirect=PATH`` each MPI process writes its log to ``PATH_<rank>.log``.  In ``Release`` builds only rank 0 writes log messages, unless PION was compiled with ``-DLOG_ALL_PROCS=ON``.  See :ref:`command-line-logs`.
-+ Parallel Silo snapshots are written by all processes together into a small number of files for each level and snapshot (one file per about 3×10\ :sup:`7` cells, but at most one per process).  PyPion and VisIt read these directly (see :ref:`python_usage`).
++ Parallel Silo snapshots are written by all processes together into a small number of files for each snapshot, with all levels of a nested grid (one file per about 3×10\ :sup:`7` cells, but at most one per process; ``silo_numfiles=N`` sets the number).  PyPion and VisIt read these directly (see :ref:`python_usage`), and a snapshot can be read by any number of processes, so a simulation can be restarted on a different number of processes.
