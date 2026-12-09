@@ -144,7 +144,7 @@ Tests run by ``ctest``:
      - Colliding winds (WR 140 near periastron), 2D cylindrical, 3 levels: β-law acceleration of both winds and the line force of each star on the other wind
      - Reference, 1 vs N processes
    * - ``entropy-switch``
-     - Entropy switch: adiabatic hypersonic wind, 2D cylindrical, 2 levels
+     - Entropy switch: adiabatic hypersonic wind, 2D cylindrical, 2 levels; hydro, and MHD with a low-beta ambient medium
      - Reference, 1 vs N processes
    * - ``cyl-rotation``
      - Rotating stellar winds in 2D cylindrical coordinates, 3 levels: hydrodynamics, GLM-MHD and ideal MHD

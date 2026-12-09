@@ -119,7 +119,7 @@ Parameter                Default             Description
                                              wave.
 ``HLLD_HLL_fallback``    ``1``               HLLD solver (7) only: 1 = use the HLL solver at strong shocks and
                                              density jumps; 0 = HLLD everywhere (see the notes below).
-``EntropySwitch``        ``0``               Entropy switch (dual energy), Euler equations only: 0 = off, 1 = on,
+``EntropySwitch``        ``0``               Entropy switch (dual energy), Euler and MHD equations: 0 = off, 1 = on,
                                              2 = entropy everywhere (only for tests).  Needs a tracer named
                                              ``Entropy`` (see the notes below).
 ``EntropySwitch_eps``    ``0.05``            Entropy switch: pressure jump that marks a shock (relative to the
@@ -188,11 +188,13 @@ Notes:
   A cell takes its pressure from the entropy, :math:`p=s\rho^\gamma`, instead of from the total energy, if it is not in or next to a shock (converging flow and a pressure jump between its neighbours of more than ``EntropySwitch_eps``) and its thermal energy is less than ``EntropySwitch_eta`` of the total energy.
   Only in those cells is the total energy not conserved.
   The entropy is reset from the pressure at shocks, where the thermal energy is more than ``EntropySwitch_eta2`` of the total, and in boundary cells (e.g. wind regions).
-  It works on uniform and nested grids and with the microphysics, but not with thermal conduction, and only for the Euler equations.
+  It works on uniform and nested grids and with the microphysics, but not with thermal conduction.
+  With the MHD equations (``i-mhd``, ``glm-mhd``) the thermal energy is compared with the sum of the thermal, kinetic and magnetic energies, so the switch also acts in slow, low-beta gas, where the pressure from the total energy is just as inaccurate.
+  The heating by numerical reconnection and by the dissipation of the magnetic field at current sheets away from shocks is then lost in the cells that use the entropy.
   On the command line it can be set with ``entropy=``, ``entropy_eta=`` and ``entropy_eta2=`` (see :ref:`command-line`).
 
   .. versionadded:: 3.0.0-dev.4
-     ``EntropySwitch``, ``EntropySwitch_eps``, ``EntropySwitch_eta`` and ``EntropySwitch_eta2``.
+     ``EntropySwitch``, ``EntropySwitch_eps``, ``EntropySwitch_eta`` and ``EntropySwitch_eta2``; also with the MHD equations.
 + GAMMA should be in the range (1,2).
 + The CFL parameter for an unsplit scheme should be <1/ndim.
 + Cartesian coordinates are available in 1D, 2D and 3D, with all equations.
@@ -546,6 +548,14 @@ Ray-tracing must also be switched on with ``EP_raytracing 1``.
 
 The microphysics module calculates the opacity of the gas for the radiation; the old parameter ``RT_Tau_src__[i]`` is no longer used.
 For more than one ionising source, use MPv3, MPv5, MPv6, MPv7 or NEMO (see :ref:`ref-microphysics`).
+
+Near a star of finite size (``RT_Rstar____[i]`` > 0), photons from the stellar limb cross a spherical shell at an angle, so a shell of radial thickness :math:`\Delta r` at distance :math:`r` absorbs as much as a shell of thickness :math:`W\Delta r` would absorb from a point source, with the dilution factor :math:`W = 2/\left(1+\sqrt{1-(R_*/r)^2}\right)` (2 at the stellar surface).
+The ray-tracer multiplies the optical depth of each cell by :math:`W`, and the microphysics (MPv3, MPv5-8 and NEMO) uses :math:`W` in the photoionisation and heating rates of the cell, so that every photon taken out of the rays is absorbed somewhere and the number of photons is conserved.
+:math:`W` is set to 1 beyond :math:`100R_*`, where it differs from 1 by less than :math:`2.5\times10^{-5}`.
+The radiation energy density of the stars for Compton cooling (``EP_compton_cool``) includes the same factor.
+
+.. versionchanged:: 3.0.0-dev.4
+   The ray-tracer, MPv3 and MPv5-8 include the dilution factor (before, only NEMO's rates did, which did not conserve photons near a star).
 
 
 .. _parameter-stars:
