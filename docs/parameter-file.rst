@@ -68,7 +68,7 @@ Magnetic field values are given in Gauss, unless stated otherwise.
 
 Two parameters are common to most of the generators:
 
-+ ``noise``: if greater than zero, random noise with this fractional amplitude is added to the density and pressure (adiabatic noise, or isothermal for the ``PhotoEvaporatingClump`` types).  Not used by ``ShockTube``, ``PE_MC``, ``1Dto2D`` and ``Supernova``.
++ ``noise``: if greater than zero, random noise with this fractional amplitude is added to the density and pressure (adiabatic noise, or isothermal for the ``PhotoEvaporatingClump`` types; pressure only for ``ShockTube``).  Not used by ``PE_MC``, ``1Dto2D`` and ``Supernova``.
 + ``InitIons``: with ``InitIons YES`` (and ``EP_chemistry 1``), ``icgen`` integrates the ion fractions to equilibrium after setting up the grid.  The default, ``InitIons LEAVE``, keeps the tracer values set by the generator.
 
 Some other generators are only compiled with extra compile-time flags (``StarBench_*`` tests, ``ReadBBTurbulence``, ``HD_2D_ShockCloud``).
@@ -109,8 +109,8 @@ Parameter                Default             Description
                                              1 = ``euler``, 2 = ``midpoint``.
 ``CFL``                  required            Courant-Friedrichs-Lewy number (<1 in 1D, <0.5 in 2D, <0.33 in 3D).
 ``ArtificialViscosity``  required            0 = none; 1 = Falle, Komissarov & Joarder (1998) viscosity;
-                                             3 = H-correction of Sanders et al. (1998), which only works with
-                                             some solvers; 4 = both 1 and 3 (not well tested).
+                                             3 = H-correction of Sanders et al. (1998), for solvers 4, 7, 8, 9
+                                             and 10 (see the notes below); 4 = both 1 and 3 (not well tested).
 ``EtaViscosity``         required for 1, 4   Viscosity parameter for ``ArtificialViscosity`` 1 and 4, in the
                                              range [0,1]; 0.15 is a typical value.
 ``glm_chyp_multiplier``  ``1.0``             GLM-MHD only: multiplier for the speed of the divergence-cleaning
@@ -171,6 +171,17 @@ Notes:
 
   .. versionadded:: 3.0.0-dev.2
      ``HLLD_HLL_fallback``, the HLL flux for unphysical HLLD intermediate states, and the HLLC solver (10).
++ The solvers that resolve contact and shear waves exactly (Roe, HLLC, HLLD) are unstable at strong shocks aligned with the grid: an odd-even pattern develops along the shock, which can grow into the "carbuncle", a bulge of the shock that travels upstream.
+  The H-correction (``ArtificialViscosity 3``; Sanders, Morano & Druguet 1998) suppresses this.
+  At each face it calculates :math:`\eta=\frac{1}{2}(|\Delta u|+|\Delta c|)` from the jumps of the normal velocity and the fastest signal speed between the reconstructed states, takes the maximum over the face and its transverse neighbours (four in 2D, eight in 3D), and replaces the speed :math:`|S|` of every wave of the Riemann solution by :math:`\max(|S|,\eta)`.
+  Away from strong shocks :math:`\eta` is small and the flux does not change.
+  It works with the solvers 4 (Roe), 7 (HLLD), 8 (HLL), 9 (Roe/HLL) and 10 (HLLC), with the Euler and MHD equations, and is ignored by the others.
+  In a test with a stationary Mach 6 shock, it removes the carbuncle at 1st order; at 2nd order it removes the odd-even pattern at the shock, but a slow corrugation of the shock on the longest wavelength of the domain can grow instead (``tools/carbuncle/`` in the PION source; see :ref:`benchmark-tools`).
+  It can help where strong shocks are aligned with the grid over many cells, e.g. bow shocks and wind termination shocks in Cartesian grids.
+
+  .. versionchanged:: 3.0.0-dev.4
+     The H-correction works with the HLL, HLLC and HLLD solvers (before, only with the Roe solvers), and the maximum of :math:`\eta` is taken over the right transverse faces (before, it missed the faces on the negative side of the perpendicular axes).
+     Simulations with ``ArtificialViscosity 3`` in 2D and 3D give different results than before.
 + The entropy switch (``EntropySwitch 1``) is for hypersonic flows, such as fast stellar winds, in which the thermal energy is a tiny fraction of the total energy.
   The pressure from the total energy minus the kinetic energy then has a large relative error, and the gas is heated numerically, e.g. where two inflows meet at the staircase boundary of a wind region in 2D and 3D.
   With the switch, the specific entropy :math:`s=p/\rho^\gamma` is advected as the tracer ``Entropy``, which must be in the list of tracers (its value in the initial conditions does not matter: at the start of a simulation it is set from the pressure).
@@ -775,6 +786,10 @@ Sets up a Riemann problem in 1D or 2D (Cartesian or cylindrical coordinates), wi
 + ``STangleXY``: angle of the discontinuity in the x-y plane (integer, degrees, 2D only).
 + For ``STnumber 0``, the state on the left (negative x) side is given by ``STpostvecRO``, ``STpostvecPG``, ``STpostvecVX``, ``STpostvecVY``, ``STpostvecVZ`` (and ``STpostvecBX``, ``STpostvecBY``, ``STpostvecBZ`` for MHD), and the state on the right side by ``STprevec...``.  Differently from other types of problem setup, magnetic field values are input in code units (magnetic pressure :math:`B^2/2`), not Gauss.
 + Tracers: ``STprevecTR[n]`` and ``STpostvecTR[n]``.
++ ``noise``: if greater than zero, random perturbations, uniformly distributed between :math:`\pm` ``noise``/2 times the mean pressure on the grid, are added to the pressure of every cell except those at the edges of the domain (e.g. to seed the carbuncle instability, see ``tools/carbuncle/``).  The random numbers depend on the number of MPI processes.
+
+  .. versionadded:: 3.0.0-dev.4
+     ``noise`` for ``ShockTube``.
 
 
 ShockCloud

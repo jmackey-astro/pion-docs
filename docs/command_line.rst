@@ -146,7 +146,8 @@ Option                     Effect
 ``entropy_eta2=X``         Entropy switch: thermal-energy fraction above which the entropy is reset from
                            the pressure (``EntropySwitch_eta2``).
 ``AVtype=N``               Artificial viscosity: 0 = none, 1 = Falle, Komissarov & Joarder (1998),
-                           3 = H-correction of Sanders et al. (1998), 4 = both 1 and 3.  This also
+                           3 = H-correction of Sanders et al. (1998; solvers 4, 7, 8, 9 and 10),
+                           4 = both 1 and 3.  This also
                            sets the viscosity parameter to 0.1.
 ``EtaVisc=D``              Viscosity parameter (:math:`\geq0`) for ``AVtype=1``.  Give it after
                            ``AVtype``, which resets it.

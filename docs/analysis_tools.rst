@@ -221,7 +221,8 @@ The directory ``tools/`` of the source code has scripts that measure the accurac
 
 + ``tools/kh_growth/``: growth rate of the Kelvin-Helmholtz instability, which shows how much numerical diffusion a scheme has;
 + ``tools/convergence/``: order of accuracy on smooth flows with exact solutions;
-+ ``tools/shock_tubes/``: Toro's shock tubes compared with their exact solutions, which shows how well a scheme handles shocks, rarefactions and contacts.
++ ``tools/shock_tubes/``: Toro's shock tubes compared with their exact solutions, which shows how well a scheme handles shocks, rarefactions and contacts;
++ ``tools/carbuncle/``: a stationary strong shock aligned with the grid, which shows whether a solver develops the carbuncle instability, and how well the H-correction suppresses it (since 3.0.0-dev.4).
 
 Use them to choose a scheme for a problem, or to check that a change to PION does not make it less accurate.
 The ``ctest`` tests ``kh-mcnally`` and ``toro-shocktubes`` (see :ref:`tests`) only check that the results have not changed; these scripts measure how good the results are.
@@ -318,6 +319,31 @@ The results are in ``<out_dir>/summary_<1D|2D>.txt``:
 + ``osc``: spurious oscillations, the total variation of the density in excess of the exact one.
 
 ``st_compare.py`` can also be used on its own runs (``--test``, ``--x0`` and ``--angle`` if the directory names do not follow ``run_st_study.sh``), and ``--plot`` draws the density with the exact solution.
+
+Carbuncle
+^^^^^^^^^
+
+``tools/carbuncle/`` tests how the Riemann solvers and the H-correction (``ArtificialViscosity 3``) behave at a strong shock aligned with the grid.
+The parameter files ``params_StationaryShock_HD.txt`` and ``params_StationaryShock_MHD.txt`` (GLM-MHD with a weak field along the shock normal) set up a stationary Mach 6 shock in a 100 x 50 grid, periodic in y, with random pressure perturbations of 1e-3 (Dumbser, Moschetta & Gressier 2004).
+``run_carbuncle_study.sh`` runs a set of solvers with and without the H-correction, at 1st and 2nd order, and ``carbuncle.py`` analyses the runs:
+
+.. code-block:: bash
+
+  $ tools/carbuncle/run_carbuncle_study.sh build /path/to/carbuncle_study
+
+The environment variables ``CASES`` (equations and solver, ``HD:4 HD:10 MHD:4 MHD:7``), ``AVS`` (``0 3``), ``SCHEMES`` (time integrator and reconstruction, ``euler:constant ssprk2:linear``), ``TEND`` (``20``), ``FALLBACK`` (``hlld_fallback=``, ``0``), ``NP`` and ``NT`` (``2``, ``1``) choose the runs.
+The results are in ``<out_dir>/summary.txt``, for the last snapshot of each run, and ``<out_dir>/vy_max.png``:
+
++ ``shock``, ``spread``: the mean position of the shock and its spread over y, in cells;
++ ``vy_max``: the largest transverse velocity, relative to the inflow speed;
++ ``rho_rms``: the largest rms variation of the density along y, relative to its mean;
++ ``A1``: the amplitude of the longest mode of the transverse velocity along the shock (a slow corrugation of the shock);
++ ``Ahi``: the amplitude of the modes shorter than 4 cells along the shock (the odd-even pattern of the carbuncle);
++ ``growth``: the growth rate of ``vy_max`` over the second half of the run.
+
+``carbuncle.py --table`` prints the values for every snapshot.
+The ``README.md`` in the directory gives the results for PION 3.0.0-dev.4: without the H-correction, the Roe solver at 1st order forms a carbuncle that destroys the shock, and HLLD displaces it; with the H-correction all perturbations decay at 1st order.
+At 2nd order the H-correction removes the odd-even pattern, but the longest mode grows slowly (by a factor of 10 in 2 to 9 time units, depending on the solver).
 
 
 Other tools
