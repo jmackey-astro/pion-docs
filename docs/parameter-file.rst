@@ -119,6 +119,16 @@ Parameter                Default             Description
                                              wave.
 ``HLLD_HLL_fallback``    ``1``               HLLD solver (7) only: 1 = use the HLL solver at strong shocks and
                                              density jumps; 0 = HLLD everywhere (see the notes below).
+``EntropySwitch``        ``0``               Entropy switch (dual energy), Euler equations only: 0 = off, 1 = on,
+                                             2 = entropy everywhere (only for tests).  Needs a tracer named
+                                             ``Entropy`` (see the notes below).
+``EntropySwitch_eps``    ``0.05``            Entropy switch: pressure jump that marks a shock (relative to the
+                                             smallest pressure of the neighbours).
+``EntropySwitch_eta``    ``1.0e-3``          Entropy switch: a cell can take its pressure from the entropy only
+                                             if its thermal energy is less than this fraction of the total.
+``EntropySwitch_eta2``   ``0.1``             Entropy switch: the entropy is reset from the pressure where the
+                                             thermal energy is more than this fraction of the total (at least
+                                             ``EntropySwitch_eta``).
 =======================  ==================  ==================================================================
 
 There are three types of equations:
@@ -161,10 +171,25 @@ Notes:
 
   .. versionadded:: 3.0.0-dev.2
      ``HLLD_HLL_fallback``, the HLL flux for unphysical HLLD intermediate states, and the HLLC solver (10).
++ The entropy switch (``EntropySwitch 1``) is for hypersonic flows, such as fast stellar winds, in which the thermal energy is a tiny fraction of the total energy.
+  The pressure from the total energy minus the kinetic energy then has a large relative error, and the gas is heated numerically, e.g. where two inflows meet at the staircase boundary of a wind region in 2D and 3D.
+  With the switch, the specific entropy :math:`s=p/\rho^\gamma` is advected as the tracer ``Entropy``, which must be in the list of tracers (its value in the initial conditions does not matter: at the start of a simulation it is set from the pressure).
+  A cell takes its pressure from the entropy, :math:`p=s\rho^\gamma`, instead of from the total energy, if it is not in or next to a shock (converging flow and a pressure jump between its neighbours of more than ``EntropySwitch_eps``) and its thermal energy is less than ``EntropySwitch_eta`` of the total energy.
+  Only in those cells is the total energy not conserved.
+  The entropy is reset from the pressure at shocks, where the thermal energy is more than ``EntropySwitch_eta2`` of the total, and in boundary cells (e.g. wind regions).
+  It works on uniform and nested grids and with the microphysics, but not with thermal conduction, and only for the Euler equations.
+  On the command line it can be set with ``entropy=``, ``entropy_eta=`` and ``entropy_eta2=`` (see :ref:`command-line`).
+
+  .. versionadded:: 3.0.0-dev.4
+     ``EntropySwitch``, ``EntropySwitch_eps``, ``EntropySwitch_eta`` and ``EntropySwitch_eta2``.
 + GAMMA should be in the range (1,2).
 + The CFL parameter for an unsplit scheme should be <1/ndim.
 + Cartesian coordinates are available in 1D, 2D and 3D, with all equations.
 + Cylindrical coordinates are only available in 2D :math:`(z,R)` with rotational symmetry in the :math:`\theta` direction.  The radial coordinate (``y`` axis) should begin at :math:`R=0` and use an axisymmetric boundary condition.
+
+  .. versionchanged:: 3.0.0-dev.3
+     The source terms of the :math:`\theta` components of the velocity and magnetic field were missing from the :math:`R` direction: the centrifugal force, the conservation of angular momentum, the hoop stress of the toroidal field and the induction of :math:`B_\theta`.
+     Simulations with rotation (e.g. ``WIND_[i]_vrot`` > 0) or a toroidal magnetic field give different results than before.
 + Spherical coordinates are only available in 1D (radial coordinate), with reflection symmetry at :math:`r=0`, and only for the Euler equations.
 
 
@@ -408,13 +433,36 @@ Parameter                   Default      Description
 ``EP_sat_thermal_cond``     0            Saturated thermal conduction on (1) or off (0) [NOT WORKING!].
 ``EP_tc_strength``          1.0          Strength of thermal conduction, from 0 (none) to 1 (full).
 ``EP_compton_cool``         0            Compton cooling of the gas by the radiation of the stars with
-                                         stellar winds (1) or not (0).
-``EP_wind_acceleration``    0            Allow accelerating winds (``WIND_[i]_acceleration``): 1 = yes.
+                                         stellar winds (1) or not (0).  With NEMO, the radiation of NEMO's
+                                         ionising sources is used instead, so ``EP_compton_cool 1`` needs
+                                         ``EP_phot_ionisation 1`` and an ionising source.
+``EP_wind_acceleration``    0            Allow accelerating winds (``WIND_[i]_acceleration``) and the line
+                                         force of the stars' radiation on other winds (``WIND_[i]_CAK_k``):
+                                         1 = yes.  See :ref:`parameter-winds-acceleration`.
 ``EP_shocked_tracer``       0            Index of a tracer that is set to 1 in gas that has passed through a
                                          shock (0 = not used).  See ``time_integrator.cpp``
 ``EP_dust_tracer``          0            Index of a tracer that is set to 1 in shocked gas that is cool and
                                          dense enough to form dust (0 = not used).  Needs
                                          ``EP_shocked_tracer``.  See ``time_integrator.cpp``
+``EP_two_temperature``      0            Two-temperature model: separate electron and ion temperatures (1)
+                                         or not (0).  Needs a tracer named ``Te_T``.  See
+                                         :ref:`ref-two-temperature`.
+``EP_2T_shock_heating``     3            Two-temperature model: electron heating at shocks, 0 = equal
+                                         temperatures, 1 = minimal (adiabatic compression of the electrons),
+                                         2 = fixed :math:`T_e/T_i` (``EP_2T_beta0``), 3 = Ghavamian et al.
+                                         (2007).
+``EP_2T_beta0``             1.0          Two-temperature model: :math:`T_e/T_i` behind a shock for
+                                         ``EP_2T_shock_heating 2``, in (0,1].
+``EP_2T_vcrit``             4.0e7        Two-temperature model: shock speed (cm/s) above which
+                                         :math:`T_e/T_i=(v_\mathrm{crit}/v_\mathrm{sh})^2` behind a shock, for
+                                         ``EP_2T_shock_heating 3``.
+``EP_2T_Mach_min``          2.0          Two-temperature model: shocks with a lower Mach number heat
+                                         electrons and ions equally.
+``EP_2T_coulomb``           1            Two-temperature model: Coulomb energy exchange between electrons
+                                         and ions (1), or not (0, only for tests).
+``EP_shock_output``         0            1 = write the shock speed and Mach number of shocked cells to the
+                                         snapshots (``ShockSpeed``, ``ShockMach``), also without the
+                                         two-temperature model.
 ==========================  ===========  ======================================================================
 
 The NEMO parameters are described in more detail in :ref:`ref-nemo`.
@@ -600,9 +648,20 @@ The parameters, with the units they are given in, are:
 | ``WIND_[i]_acceleration``    | Is the wind accelerated? yes = 1, no = 0   | Default is 0 (inject at v_inf);     |
 |                              |                                            | needs ``EP_wind_acceleration 1``    |
 +------------------------------+--------------------------------------------+-------------------------------------+
-| ``WIND_[i]_equilibrium``     | Set the wind's ion fractions to their      | Default is 0; NEMO, MPv3 and        |
-|                              | equilibrium in the star's radiation        | MPv5-7 (see :ref:`ref-nemo`,        |
-|                              |                                            | :ref:`ref-mpv3`)                    |
+| ``WIND_[i]_equilibrium``     | 1: set the wind's ion fractions to their   | Default is 0; NEMO, MPv3 and        |
+|                              | equilibrium in the star's radiation;       | MPv5-7 (see :ref:`ref-nemo`,        |
+|                              | 2: also its temperature (thermal           | :ref:`ref-mpv3`)                    |
+|                              | equilibrium, NEMO only)                    |                                     |
++------------------------------+--------------------------------------------+-------------------------------------+
+| ``WIND_[i]_CAK_k``           | CAK force multiplier :math:`k` of the      | Default is 0 (off); needs           |
+|                              | wind's material, for the line force of     | ``EP_wind_acceleration 1``          |
+|                              | the other stars' radiation on it           |                                     |
++------------------------------+--------------------------------------------+-------------------------------------+
+| ``WIND_[i]_CAK_alpha``       | CAK exponent :math:`\alpha` of the wind's  | Default is 0.6; in (0,1)            |
+|                              | material                                   |                                     |
++------------------------------+--------------------------------------------+-------------------------------------+
+| ``WIND_[i]_CAK_kappa_e``     | Electron-scattering opacity of the wind's  | :math:`\mathrm{cm^2\,g^{-1}}`,      |
+|                              | material                                   | default 0.34                        |
 +------------------------------+--------------------------------------------+-------------------------------------+
 
 An evolving wind takes its properties from the evolution table of its star (see :ref:`evolving-stars`), in CGS units; the wind parameters above that the table provides are replaced by the table's values.
@@ -610,6 +669,34 @@ An evolving wind takes its properties from the evolution table of its star (see 
 ``WIND_[i]_enhance_mdot`` is an integer :math:`E` (a non-integer value is rounded down).
 If :math:`E>0`, the mass-loss rate of a type-3 wind is multiplied by :math:`1+2E(\Omega-0.5)` wherever :math:`\Omega=v_\mathrm{rot}/v_\mathrm{crit}>0.5`, so that :math:`E=1` doubles :math:`\dot{M}` at critical rotation.
 This is on top of any change of :math:`\dot{M}` with rotation already in the evolution file.
+
+.. _parameter-winds-acceleration:
+
+Wind acceleration and line force
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+With ``EP_wind_acceleration 1``, the radiation of the stars accelerates the wind material on the grid, so that the wind does not have to be injected at its terminal speed.
+The acceleration acts on the material of wind :math:`i`, which is measured by tracer :math:`i`: the first tracers must be those of the wind sources, in the order of the sources.
+There are two kinds of acceleration:
+
++ ``WIND_[i]_acceleration 1``: the wind of star :math:`i` follows a :math:`\beta=1` velocity law, :math:`v = v_0 + (v_\infty - v_0)(1 - R_\star/r)`, from :math:`v_0` (four times the sound speed at the star's effective temperature) to :math:`v_\infty`, out to :math:`100R_\star`.
++ ``WIND_[i]_CAK_k`` > 0: the radiation of every other star drives the material of wind :math:`i` with a line force in the Sobolev approximation (Castor, Abbott & Klein 1975), with the CAK parameters :math:`k` and :math:`\alpha` of wind :math:`i`'s material and the velocity gradient along the direction to the other star.
+  The force multiplier is that of Gayley (1995) for a line list truncated at :math:`\bar{Q}`, :math:`M = \bar{Q}[(1+q)^{1-\alpha} - 1]/[(1-\alpha) q]`, with :math:`q = \bar{Q}tc/v_\mathrm{th}`, the optical-depth parameter :math:`t = \kappa_e\rho v_\mathrm{th}/|\mathrm{d}v_n/\mathrm{d}n|`, and :math:`\bar{Q}` calculated from :math:`k`, :math:`\alpha` and the proton thermal speed :math:`v_\mathrm{th}` at the effective temperature of star :math:`i` (PION writes :math:`\bar{Q}` of each wind to the log).
+  It is the CAK power law :math:`kt^{-\alpha}` in dense gas, and tends to :math:`\bar{Q}` in optically thin gas.
+  In colliding-wind binaries this gives radiative inhibition and radiative braking of one wind by the other star's radiation.
+  For WR 140, for example, :math:`\alpha=0.6` with :math:`k=0.245` for the WC star's wind and :math:`k=0.184` for the O star's wind.
+
+Both stop in hot gas: they are multiplied by a factor that falls from 1 at :math:`10^6` K to 0 at :math:`2\times10^6` K.
+The ctest ``wind-acceleration`` runs both, for colliding winds on 3 levels.
+
+.. versionchanged:: 3.0.0-dev.3
+   The energy source of the acceleration is now the work :math:`\rho\mathbf{v}\cdot\mathbf{a}`, from the same state as the momentum source.
+   The earlier form (Mullen et al. 2021) heated the hypersonic wind into the temperature range where the acceleration switches off, and the wind's mass flux oscillated by up to 70%.
+   In cylindrical coordinates the acceleration is calculated at the centre of volume of each cell.
+   The acceleration and the radiation energy density for Compton cooling are calculated after the MPI exchange of boundary data, so that the results no longer depend on the number of MPI processes.
+
+.. versionadded:: 3.0.0-dev.3
+   The line force of the other stars' radiation (``WIND_[i]_CAK_k``, ``WIND_[i]_CAK_alpha``, ``WIND_[i]_CAK_kappa_e``).
 
 
 Jet inflow

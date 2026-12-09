@@ -134,6 +134,21 @@ Tests run by ``ctest``:
    * - ``stellar-evolution``
      - Unit test of the evolution tables (reading, interpolation, end modes, events)
      - Built-in checks
+   * - ``two-temperature``
+     - Two-temperature model with ``mp_only_cooling``, MPv3 and MPv5: electron-ion relaxation in uniform gas, a stationary 2000 km/s shock, and colliding winds on 3 levels (Eatson and Compton cooling, wind acceleration; also with SSP-RK2)
+     - Reference
+   * - ``two-temperature-nemo``
+     - NEMO: two-temperature relaxation and a stationary shock in H and He gas; 2 processes × 2 threads
+     - Reference, 1 vs 2 processes, and an error for ``EP_compton_cool`` without ionising sources
+   * - ``wind-acceleration``
+     - Colliding winds (WR 140 near periastron), 2D cylindrical, 3 levels: β-law acceleration of both winds and the line force of each star on the other wind
+     - Reference, 1 vs N processes
+   * - ``entropy-switch``
+     - Entropy switch: adiabatic hypersonic wind, 2D cylindrical, 2 levels
+     - Reference, 1 vs N processes
+   * - ``cyl-rotation``
+     - Rotating stellar winds in 2D cylindrical coordinates, 3 levels: hydrodynamics, GLM-MHD and ideal MHD
+     - Reference, 1 vs N processes
 
 A serial build (``-DPION_PARALLEL=OFF``) runs its own tests, ``serial-<name>``, with the same scripts.  Serial runs write the same snapshot files as MPI runs (``_0000`` in the names) and read files written by any number of processes; the reference files of the old layout (one file per level) were written by 1 process, because the serial ``silocompare`` reads such files only if they have one domain.
 
@@ -170,7 +185,7 @@ It runs on merge requests and after each merge into ``devel``:
 
 + **Format**: checks that all files are formatted with ``clang-format-19``.
 + **Build**: a serial build (with FITS), a parallel build, and a parallel build with NEMO (uniform grid only).
-+ **Test**: ``uniform``, ``pbc-otv``, ``3d-uniform``, ``rhd-1d-mpv3``, ``rhd-1d-mpv5``, ``rhd-1d-mpv7``, ``dte-omp``, ``nested-mhd-bw``, ``windrt2d-ng``, ``hii40-nemo`` and ``hii40-nemo-2src``, using the executables from the parallel builds.
++ **Test**: ``uniform``, ``pbc-otv``, ``3d-uniform``, ``rhd-1d-mpv3``, ``rhd-1d-mpv5``, ``rhd-1d-mpv7``, ``two-temperature``, ``dte-omp``, ``nested-mhd-bw``, ``evolving-star-1d``, ``wind-acceleration``, ``cyl-rotation``, ``windrt2d-ng``, ``hii40-nemo``, ``hii40-nemo-2src``, ``evolving-star-nemo`` and ``two-temperature-nemo``, using the executables from the parallel builds, and all ``serial-*`` tests with the serial build.
 + **Only on** ``devel``: the slower tests ``3d-uniform-pbc``, ``3d-nested`` and ``3d-nested-pbc``, and the Doxygen code documentation, which is published with GitLab Pages (see :ref:`ref-dev-coding`).
 
 The other ``ctest`` tests are not run in CI, so run them yourself (``ctest --test-dir build``) before opening a merge request.

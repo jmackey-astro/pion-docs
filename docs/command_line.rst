@@ -139,6 +139,12 @@ Option                     Effect
                            10 = HLLC (HD).
 ``hlld_fallback=0|1``      HLLD solver only: 1 = use the HLL solver at strong shocks and density jumps,
                            0 = HLLD everywhere (``HLLD_HLL_fallback`` in the parameter file).
+``entropy=0|1|2``          Entropy switch: 0 = off, 1 = on, 2 = entropy everywhere (tests only); needs the
+                           tracer ``Entropy`` (``EntropySwitch`` in the parameter file).
+``entropy_eta=X``          Entropy switch: largest fraction of thermal energy for using the entropy
+                           (``EntropySwitch_eta``).
+``entropy_eta2=X``         Entropy switch: thermal-energy fraction above which the entropy is reset from
+                           the pressure (``EntropySwitch_eta2``).
 ``AVtype=N``               Artificial viscosity: 0 = none, 1 = Falle, Komissarov & Joarder (1998),
                            3 = H-correction of Sanders et al. (1998), 4 = both 1 and 3.  This also
                            sets the viscosity parameter to 0.1.
