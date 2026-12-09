@@ -117,6 +117,15 @@ heating and cooling routines to use:
    (2009) <https://scixplorer.org/abs/2009MNRAS.398..157H/abstract>`__.
    To avoid double counting, we take the maximum of the WSS09 metal-line
    cooling rate and the Henney et al. forbidden-line cooling rate.
+-  **Case 9**: CIE cooling of a mixture of solar gas and the wind of a
+   WC Wolf-Rayet star, for colliding-wind binaries, following `Eatson et
+   al. (2022) <https://scixplorer.org/abs/2022MNRAS.516.6132E/abstract>`__.
+   The WC gas has mass fractions :math:`[X,Y,Z]=[0,0.55,0.45]`, with all
+   metals as carbon.  The fraction of WC gas in a cell is the value of
+   the first tracer whose name contains ``WIND``.  The gas is taken to
+   be fully ionised, and the mean masses per particle and per electron
+   (for the temperature and the electron density) are those of the
+   mixture.
 
 Cases 5 and 6 should not be used because they are inconsistent and
 better alternatives are available (cases 7 and 8).
@@ -438,6 +447,35 @@ the wind or the star's radiation changes, e.g. for an evolving star
 ``WIND_[i]_TR[n]`` values.  This also works with MPv3 and MPv5-7 (see
 :ref:`ref-mpv3`).
 
+``WIND_[i]_equilibrium 2`` (NEMO only) also sets the temperature of the
+wind region.  With 1, the wind cells keep the temperature of the wind
+model (adiabatic expansion from the star's effective temperature, which
+can be 100-200 K in a dense wind), and the gas is heated or cooled
+within a few cells of the wind boundary.  This can set a short,
+oscillating timestep.  With 2, PION checks whether gas starting at the
+wind's temperature (at least ``EP_Min_Temperature``) gets 90% of the way
+to thermal equilibrium (heating equal to cooling) within the time it
+takes the wind to flow from the star to the boundary of the wind region.
+If it does, the wind cells are given the equilibrium temperature; if
+not (e.g. a neutral wind without heating, or a wind boundary far from
+the star), the ion fractions are as with 1 and the temperature is at
+least ``EP_Min_Temperature``.  The temperature is recalculated together
+with the ion fractions.
+
+.. versionadded:: 3.0.0-dev.4
+   ``WIND_[i]_equilibrium 2``.
+
+**Compton cooling.**
+With ``EP_compton_cool 1``, NEMO calculates the Compton cooling (and
+heating) of the electrons from the radiation of its ionising sources
+that reaches each cell, not from the stars with winds as the other
+microphysics modules do.  It therefore needs ``EP_phot_ionisation 1``
+and at least one ionising source; otherwise PION stops with an error.
+
+.. versionchanged:: 3.0.0-dev.3
+   PION needs NEMO 1.9 or later, for the two-temperature model (see
+   :ref:`ref-two-temperature`) and Compton cooling.
+
 **Radiation sources**
 
 NEMO uses ionising point sources (``RT_src_type_[i] 1``) whose spectrum
@@ -475,6 +513,91 @@ the messages from the CVODE solver in NEMO are written to separate files,
 
 -  `Mathew et al. (2025) <https://scixplorer.org/abs/2025A%26A...695A..73M/abstract>`__:
    description of NEMO.
+
+.. _ref-two-temperature:
+
+Two-temperature model
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Behind fast shocks (colliding stellar winds, supernova remnants) the ions
+are heated much more than the electrons, and the electrons reach the ion
+temperature only through Coulomb collisions, which can take longer than
+the cooling time or the flow time.  The cooling, the collisional rates and
+the X-ray emission depend on the electron temperature :math:`T_e`, not
+on the ion temperature :math:`T_i`.
+
+With ``EP_two_temperature 1``, PION follows :math:`T_e` with one tracer,
+``Te_T``, the ratio :math:`T_e/T`, where :math:`T` is the temperature
+from the gas pressure, :math:`p = nkT`, with :math:`n` the number
+density of all particles.  The ion temperature follows from
+:math:`nT = n_eT_e + n_iT_i`.  ``Te_T`` is 1 when electrons and ions have
+the same temperature and less than 1 when the electrons are cooler, and
+it does not change in adiabatic flow.  The tracer must be in the list of
+tracers; give it the value 1 in the initial conditions and in stellar
+winds (``WIND_[i]_TR[n]``), unless the gas starts out of equilibrium.
+
+The model has three parts:
+
++ **Electron heating at shocks.**  At the start of each step, a shock
+  finder looks for shocked cells and measures the shock speed (from the
+  jumps of mass and normal momentum, for hydrodynamics and MHD) and the
+  Mach number (fast magnetosonic).  Behind shocks with a Mach number of
+  at least ``EP_2T_Mach_min`` (default 2), ``Te_T`` is set from the
+  ratio :math:`\beta_0 = T_e/T_i` immediately behind the shock, chosen
+  with ``EP_2T_shock_heating``:
+
+  -  0: equal temperatures (``Te_T`` is not changed at shocks);
+  -  1: minimal heating, i.e. only adiabatic compression of the
+     electrons;
+  -  2: :math:`\beta_0` = ``EP_2T_beta0``;
+  -  3 (default): `Ghavamian et al. (2007)
+     <https://scixplorer.org/abs/2007ApJ...654L..69G/abstract>`__,
+     :math:`\beta_0 = 1` for shock speeds below ``EP_2T_vcrit``
+     (default 400 km/s) and :math:`(v_\mathrm{crit}/v_\mathrm{sh})^2`
+     above it.
+
+  The electrons are never colder than adiabatic compression of the
+  pre-shock electrons makes them.
++ **Coulomb collisions** transfer energy from the ions to the electrons,
+  at the rate of the NRL Plasma Formulary (``EP_2T_coulomb 1``, the
+  default; 0 only for tests).
++ **Microphysics at** :math:`T_e`: cooling, Compton cooling (``EP_compton_cool``) and,
+  with MPv3, MPv5 and NEMO, the collisional ionisation and recombination
+  rates act on the electrons and use :math:`T_e`.
+
+It works with:
+
++ ``mp_only_cooling`` (``chem_code NONE`` with ``EP_cooling`` > 0): the
+  gas is taken to be fully ionised (solar composition, or the solar-WC
+  mixture of ``EP_cooling 9``);
++ MPv3 and MPv5: electrons produced by ionisation start with no thermal
+  energy, and collisions with hydrogen atoms use :math:`T_i`;
++ NEMO (1.9 or later): the electron energy is integrated with the ion
+  fractions; charge exchange uses :math:`T_i`.
+
+Other microphysics modules stop with an error.  Some cells are treated
+as one-temperature gas: with MPv3, MPv5 and NEMO, cells cooler than
+:math:`5\times10^4` K or mostly neutral; with ``mp_only_cooling`` and
+NEMO, cells in which the electrons and ions reach the same temperature
+in less than 3% of the step and of the cooling time.  The model assumes the
+same adiabatic index for electrons and ions, and PION warns if ``GAMMA``
+is not 5/3.
+
+``EP_shock_output 1`` writes the shock speed and Mach number of the
+shocked cells to the snapshots (variables ``ShockSpeed`` and
+``ShockMach``); it can also be used without the two-temperature model.
+
+The ctests ``two-temperature`` and ``two-temperature-nemo`` (see
+:ref:`tests`) run the model: the relaxation of the electron temperature
+in uniform gas, a stationary 2000 km/s shock, and colliding winds on 3
+levels.  Their parameter files are ``test/ci-inputs/params_2T_*.txt``.
+The scripts in ``tools/two_temperature/`` of the PION repository compare
+these runs with analytic solutions (see their ``README.md``).
+
+.. versionadded:: 3.0.0-dev.3
+   ``EP_two_temperature``, ``EP_2T_shock_heating``, ``EP_2T_beta0``,
+   ``EP_2T_vcrit``, ``EP_2T_Mach_min``, ``EP_2T_coulomb`` and
+   ``EP_shock_output``.
 
 Legacy Modules
 ------------------

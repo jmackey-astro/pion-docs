@@ -138,6 +138,7 @@ An evolving wind takes :math:`\dot{M}`, :math:`v_\infty`, :math:`v_\mathrm{rot}`
 Every tracer named like an element column (``X_H``, ``X_He``, ``X_C``, ...) gets that column; a tracer ``dust`` or ``X_D`` gets the dust column.
 An element tracer without a column gets the solar mass fraction (Asplund et al. 2009) scaled by the table's metallicity (:math:`1 - X_\mathrm{H} - X_\mathrm{He} - X_\mathrm{D}` of the first row), with a warning.
 With NEMO, MPv3 or MPv5-7, the wind's ion fractions can be set to the equilibrium state in the star's radiation field (``WIND_[i]_equilibrium 1``, see :ref:`ref-nemo` and :ref:`ref-mpv3`); they are recalculated whenever the wind or the star's radiation changes.
+With NEMO, ``WIND_[i]_equilibrium 2`` also sets the wind's temperature to its thermal equilibrium, if the gas reaches it before it leaves the wind region.
 Use this for evolving stars: otherwise the ion fractions are the ``WIND_[i]_TR[n]`` values and do not change as the star evolves.
 
 **Radiation sources.**
