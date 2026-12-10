@@ -61,7 +61,9 @@ Each cell needs the optical depths of the cells between it and the source, so th
 The results do not depend on the number of threads.
 In a 128³ test (one point source, MPv3, one MPI process) the ray-tracing took 5.8 s with 1 thread, 1.8 s with 4 and 1.2 s with 16 threads; before, it took about a quarter of the run time with 16 threads.
 The time spent in the ray-tracer is printed at the end of each run (the line ``TOTALS RT:``, with its share of the run time and, for MPI, the time spent exchanging the column densities between processes).
-With MPI, the sub-domains along each ray are still traced one after another (each process waits for the column densities from the processes nearer the source), so the ray-tracing does not get faster with more processes in the same way as the rest of the code.
+With MPI, the sub-domains along each ray are traced one after another (each process waits for the column densities from the processes nearer the source), so the ray-tracing does not get faster with more processes in the same way as the rest of the code.
+Since version 3.0.0-dev.6, a process that waits for the column densities of one source traces the other sources whose column densities have already arrived, so with several sources the processes wait less.
+In a 128³ test with two sources in opposite corners of the domain (8 or 16 MPI processes), the run was 10–18% faster; with one source nothing changes.
 
 
 Choosing processes and threads
