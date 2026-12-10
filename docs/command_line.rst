@@ -173,6 +173,8 @@ Option                     Effect
 ``dynamics=0|1``           Switch the hydrodynamics on (1) or off (0), e.g. to evolve only the
                            microphysics and radiation.
 ``raytracing=0|1``         Switch ray-tracing of radiation sources on or off.
+``rt_threads=0|1``         Ray-trace in OpenMP threads (1, the default) or on one thread (0).  The
+                           results are the same; 0 is only for comparing run times (since 3.0.0-dev.5).
 ``chemistry=0|1``          Switch the microphysics (chemistry) module on or off.
 ``microphysics=NAME``      Microphysics module, as for the ``chem_code`` parameter, e.g. ``MPv3`` or
                            ``NEMO`` (see :ref:`ref-microphysics`).
