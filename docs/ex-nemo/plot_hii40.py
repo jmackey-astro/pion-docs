@@ -9,7 +9,7 @@ The parameter file is used to find the names of the tracers.
 import sys
 import numpy as np
 import matplotlib.pyplot as plt
-from pion_reader.ReadData import ReadData
+from pypion.ReadData import ReadData
 
 pfile, snapshot = sys.argv[1], sys.argv[2]
 outfile = sys.argv[3] if len(sys.argv) > 3 else "hii40_nemo.png"

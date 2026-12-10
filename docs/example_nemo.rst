@@ -15,7 +15,7 @@ Requirements
 ------------
 
 + PION compiled with NEMO (``-DPION_NEMO=ON``, see :ref:`ref-nemo`), with Silo, and preferably with MPI and OpenMP.
-+ pion-reader and matplotlib, to make the plot (see :ref:`python_usage`).
++ PyPion and matplotlib, to make the plot (see :ref:`python_usage`).
 + The parameter file :download:`params_HII40_NEMO_n128.txt <ex-nemo/params_HII40_NEMO_n128.txt>` and the plotting script :download:`plot_hii40.py <ex-nemo/plot_hii40.py>`.
 
 The same setup with 32 cells is one of PION's tests (``hii40-nemo``, see :ref:`tests`), with the parameter file ``test/ci-inputs/params_HII40_NEMO_n032.txt``.
@@ -139,7 +139,7 @@ The log files ``run_0.log``, etc., show the progress (see :ref:`command-line-log
 Plotting the results
 --------------------
 
-The script ``plot_hii40.py`` reads a snapshot with pion-reader, and plots the temperature and the ion fractions of H, He, N and O against radius.
+The script ``plot_hii40.py`` reads a snapshot with PyPion, and plots the temperature and the ion fractions of H, He, N and O against radius.
 It reads the tracer names from the parameter file, because the Silo variable of each tracer is named after its number and name, e.g. ``Tr011_He1p`` for tracer 11, ``He1+`` (``+`` is written as ``p``).
 The fraction of the fully ionised stage of each element is one minus the sum of the other stages.
 

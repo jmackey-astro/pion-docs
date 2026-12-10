@@ -421,7 +421,7 @@ To fix this:
 
 Run PION without an active environment too, so that it uses the same libraries that it was compiled with.
 To stop conda from activating ``base`` in every new shell, use ``conda config --set auto_activate_base false``.
-Python tools such as pion-reader can still be used from a conda environment or venv.
+Python tools such as PyPion can still be used from a conda environment or venv.
 
 MPI Error
 ^^^^^^^^^^^^^^^^^^^

@@ -5,17 +5,16 @@ import numpy as np
 from astropy import units as u
 import matplotlib.pyplot as plt
 
-# edit this to the appropriate path
-import sys
-sys.path.insert(0,"/Users/jm/.local/silo/lib")
-from pion_reader.ReadData import ReadData
+# backend="rusilo": PyPion's own reader; without it, the Silo python
+# module is used (it must be on the python path)
+from pypion.ReadData import ReadData
 
 data_path='/Users/jm/Documents/CODE/pion-dev/test/problems/Wind2D/'
 # one file with all levels (PION since 3.0.0-dev.2); for older snapshots
 # give a list of the files of all levels (..._level00_..., _level01_, ...)
 files = data_path+'Wind2D_HD_l3n0128_0000.00009216.silo'
 
-read_data = ReadData(files)
+read_data = ReadData(files, backend="rusilo")
 param = 'Density'
 data = read_data.get_2Darray(param)
 density = data['data']

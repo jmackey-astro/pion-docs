@@ -13,7 +13,7 @@ positions of the stars.
 import sys
 import numpy as np
 import matplotlib.pyplot as plt
-from pion_reader.ReadData import ReadData
+from pypion.ReadData import ReadData
 
 pfile = sys.argv[1]
 snapshots = [a for a in sys.argv[2:] if a.endswith(".silo")]

@@ -12,7 +12,7 @@ Requirements
 ------------
 
 + PION compiled with NEMO (``-DPION_NEMO=ON``, see :ref:`ref-nemo`), with Silo, MPI and OpenMP.
-+ pion-reader and matplotlib, to make the plot (see :ref:`python_usage`).
++ PyPion and matplotlib, to make the plot (see :ref:`python_usage`).
 + The parameter file :download:`params_TwoSrc_NEMO_n128.txt <ex-nemo/params_TwoSrc_NEMO_n128.txt>` and the plotting script :download:`plot_twosrc.py <ex-nemo/plot_twosrc.py>`.
 
 A smaller version of this setup, with the stars closer together, is one of PION's tests (``rhd-2d-nemo-2src``, see :ref:`tests`).
