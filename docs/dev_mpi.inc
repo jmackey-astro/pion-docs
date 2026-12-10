@@ -57,6 +57,9 @@ The layout of the boundaries is plotted in :numref:`boundaries`, showing how the
 There are two boundary exchanges that use the boundaries of the sub-domains:
  + Data are exchanged with neighbouring sub-domains each timestep for data on the same level, to ensure that the solution remains consistent across all sub-domains (and identical to a calculation run on a single process with a single domain).  These boundaries are called "MPI" boundaries in PION, defined in the class ``sub_domain_bc`` in ``boundaries/sub_domain_boundaries.cpp`` (``BC_assign_BCMPI()`` and ``BC_update_BCMPI()``), and updated by ``TimeUpdateExternalBCs()`` at every timestep.  The exchange uses persistent MPI communications (``Sub_domain::establish_persistent_communications()``), which are set up once and then restarted every time the boundary data are needed.
  + Raytracing to calculate photoionization and photoheating rates must be calculated when radiation sources are present.  This involves communication of attenuation factors across sub-domains, with send and receive functions defined in ``boundaries/RT_MPI_boundaries.cpp``, called by ``raytracing/raytracer_SC_pllel.cpp`` every time a raytracing is required.
+   ``raytracer_USC_pllel::RayTrace_Sources()`` traces all the sources of a level together: it first starts the non-blocking receives of all sources (``post_RT_receives()``, one MPI tag per source), traces each source as soon as all the boundaries it needs from processes nearer the source have arrived (``unpack_RT_receive()`` copies them into the ghost cells), and sends its own boundaries on without waiting for the sends to complete (``Send_RT_Boundaries()``; ``finish_RT_sends()`` completes them at the end).
+   A process can thus trace one source while it waits for the data of another.
+   Each source has its own column densities in the cells, so the results do not depend on the order in which the sources are traced.
 
 
 .. _ref-dev-ng-boundaries:
