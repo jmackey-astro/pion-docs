@@ -19,7 +19,7 @@ Source code layout
 The PION repository contains:
 
 + ``source/``: the PION source code (see below).
-+ ``test/``: the tests run by ``ctest`` and the CI pipeline (see :ref:`tests`), with their parameter files in ``test/ci-inputs/`` and reference snapshots in ``test/data/``.  ``test/problems/`` has parameter files for many other test problems, which are not run automatically.
++ ``test/``: the tests run by ``ctest`` and the CI pipeline (see :ref:`tests`), with their parameter files in ``test/ci-inputs/`` and reference snapshots in ``test/data/``, a git submodule (repository pion-data, see :ref:`tests`).  ``test/problems/`` has parameter files for many other test problems, which are not run automatically.
 + ``analysis/``: tools for analysing snapshots, e.g. ``silocompare``, which the tests use to compare snapshots.
 + ``tools/``: scripts for developers, e.g. ``tools/format.sh``.
 + ``scripts/``: example scripts for building and running PION, e.g. ``scripts/slurm-example.sh``.

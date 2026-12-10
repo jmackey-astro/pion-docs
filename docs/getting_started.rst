@@ -56,6 +56,8 @@ The source code for the development version of PION is hosted in a private repos
     $ cd pion
     $ git checkout devel
 
+To run the tests, also get the reference data (the git submodule ``test/data``) with ``git submodule update --init`` (see :ref:`tests`).
+
 .. _pion-versions:
 
 Versions

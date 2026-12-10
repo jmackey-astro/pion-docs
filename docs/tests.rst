@@ -10,6 +10,15 @@ They are run with ``ctest``, and most of them also run in the CI pipeline on Git
 Building and running the tests
 ------------------------------
 
+The reference snapshots of the tests are not in the PION repository itself but in the repository `pion-data <https://gitlab.git.nrw/jmackey1/pion-data>`_, a git submodule at ``test/data`` (since 3.0.0-dev.4).  Each PION commit pins the pion-data commit that its tests need.  Get it when cloning, or later in an existing clone:
+
+.. code-block:: bash
+
+  $ git clone --recurse-submodules -b devel https://gitlab.git.nrw/jmackey1/pion-dev.git pion
+  $ git submodule update --init      # in an existing clone (and after a pull that changes the pin)
+
+Building and running PION does not need these files; ``cmake`` warns if ``test/data`` is empty and the tests are enabled.
+
 The tests need a parallel build with Silo and the tools, and the option ``-DPION_BUILD_TESTS=ON`` (see :ref:`compilation`), e.g.:
 
 .. code-block:: bash
@@ -48,7 +57,7 @@ How results are checked
 
 There are two kinds of test:
 
-+ **Reference solution**: the final snapshot is compared with a reference snapshot in ``test/data/`` by ``silocompare`` (for nested grids, all levels in one call, ``silocompare ... all``).  Most tests compare every cell: the relative L1 difference of each variable must be below :math:`10^{-10}`, and the relative difference in every cell below :math:`10^{-4}`.  Radiation-hydrodynamics results are not reproducible cell-by-cell on different computers, so those tests compare volume-integrated quantities (mass, momentum, energies and tracer masses) instead.
++ **Reference solution**: the final snapshot is compared with a reference snapshot in ``test/data/`` (pion-data) by ``silocompare`` (for nested grids, all levels in one call, ``silocompare ... all``).  Most tests compare every cell: the relative L1 difference of each variable must be below :math:`10^{-10}`, and the relative difference in every cell below :math:`10^{-4}`.  Radiation-hydrodynamics results are not reproducible cell-by-cell on different computers, so those tests compare volume-integrated quantities (mass, momentum, energies and tracer masses) instead.
 + **Parallel consistency**: the simulation is run on 1 MPI process and on N processes (default 4), usually with 2 OpenMP threads each, and the results must be the same.  These tests have no reference solution; they check the MPI communication, which is where bugs that depend on the number of processes appear.
 
 When a change to PION is meant to change the results (e.g. a bug fix), the reference snapshots have to be made again.
@@ -182,9 +191,6 @@ Tests that are only build targets (``test-<name>``):
    * - ``3d-uniform-large``, ``3d-uniform-pbc-large``, ``3d-nested-large``, ``3d-nested-pbc-large``
      - The 3D blast-wave tests on 16 processes
      - Reference
-   * - ``binary-3d-ug``, ``binary-3d-ug-adi``, ``binary-3d-ng``, ``binary-3d-ng-adi``
-     - Restart of a 3D binary-star simulation from a snapshot in ``test/data``
-     - Reference
 
 
 .. _tests-ci:
@@ -209,6 +215,6 @@ Adding a test
 -------------
 
 1. Put the parameter file in ``test/ci-inputs/``, and write a script in ``test/`` based on one of the existing scripts.  The script runs in ``build/test/``, finds the executables in ``..``, and must exit with 0 if the test passes and 1 if it fails.
-2. If the test compares with a reference solution, copy the final snapshot to ``test/data/``.  Keep the test small and short (a few seconds to a minute), because it runs in every CI pipeline.
+2. If the test compares with a reference solution, add the final snapshot to pion-data: make a merge request in pion-data with the new file and merge it first, then in PION point the submodule at the merged commit on pion-data's ``main`` (``cd test/data; git fetch origin; git checkout origin/main; cd ../..; git add test/data``).  The CI job ``Test_data`` checks that the pinned commit is on ``main``.  The same applies when a change to PION needs new reference files.  Keep the test small and short (a few seconds to a minute; references of a few hundred kB), because it runs in every CI pipeline.
 3. Register the test with ``custom_add_test()`` in ``test/CMakeLists.txt``, inside the ``if`` blocks for the build options it needs, and as ``serial-<name>`` (with the argument ``serial``) in the serial-build block.
 4. Add its name to the ``TEST_NAME`` pattern of a test job in ``.gitlab-ci.yml`` (or add a job that extends ``.test_job``); otherwise it never runs in CI.
