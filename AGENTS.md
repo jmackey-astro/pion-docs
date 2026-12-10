@@ -8,9 +8,10 @@ published at https://pion-docs-dev.readthedocs.io from the `dev` branch.
   (usually checked out in `~/code/pion`, with its own `AGENTS.md`).
 - NEMO microphysics library: https://gitlab.git.nrw/jmackey1/nemo
   (usually `~/code/nemo`).
-- pion-reader (Python reader for PION snapshots; continues PyPion, module
-  `pion_reader`, on PyPI as `pion-reader`):
-  https://github.com/jmackey-astro/PyPion-dev.
+- PyPion (Python reader for PION snapshots, module `pypion`, on PyPI as
+  `pypion`; was published as `pion-reader`, module `pion_reader`, in
+  2.0.0/2.0.1): https://github.com/greensh16/PyPion, documentation
+  https://www.sgreen.au/PyPion/.
 
 ## Branches and pull requests
 
@@ -64,7 +65,7 @@ cd docs && /mnt/scratch/claude/sphvenv/bin/sphinx-build -q -b html . /mnt/scratc
   - `command_line.rst`: command-line options;
   - `modules.rst`: microphysics modules and boundary conditions;
   - `nested_grid.rst`, `parallel.rst`, `tests.rst`,
-    `analysis_tools.rst`, `troubleshooting.rst`, `python.rst` (pion-reader).
+    `analysis_tools.rst`, `troubleshooting.rst`, `python.rst` (PyPion).
 - Files for the examples (parameter files, plotting scripts, figures)
   are in `docs/ex-<name>/`, e.g. `docs/ex-nemo/`, `docs/ex-sim-img/`.
   Pages offer them with `:download:` and show figures with `.. figure::`.
@@ -139,8 +140,9 @@ usage messages, which are often out of date.
 - Make initial conditions with `icgen-ug`/`icgen-ng`, and run with
   `mpirun -np N pion-ug ... omp-nthreads=M`. Use a power of 2 for the
   number of MPI processes.
-- pion-reader needs the Silo Python module, e.g.
-  `PYTHONPATH=$HOME/.local/silo/lib:/path/to/PyPion-dev/src`.
+- PyPion (`pip install pypion`) reads PION's PDB snapshots with its own
+  reader, `ReadData(files, backend="rusilo")`; the default backend needs
+  the Silo Python module, e.g. `PYTHONPATH=$HOME/.local/silo/lib`.
 - Keep test runs in a scratch directory, not in either repository.
 - NEMO runs are expensive, because the microphysics usually limits the
   timestep. Estimate the cost with a short low-resolution run first. Ask
