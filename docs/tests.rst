@@ -149,6 +149,18 @@ Tests run by ``ctest``:
    * - ``cyl-rotation``
      - Rotating stellar winds in 2D cylindrical coordinates, 3 levels: hydrodynamics, GLM-MHD and ideal MHD
      - Reference, 1 vs N processes
+   * - ``positivity-limiter``
+     - Restart of a 2D bow shock (hot wind into a slow flow, 2 levels) with SSP-RK2, WENO-Z5 and the MC limiter: without ``PositivityLimiter`` the run must stop with a negative density, with it the run must finish
+     - Error without the limiter; reference and 1 vs N processes with it
+   * - ``ng-integrators``
+     - 2D MHD blast wave on 2 levels with the Euler, SSP-RK2 (with WENO-Z5) and SSP-RK3 integrators and the Roe solver, and a restart that adds a third level (``nlevels=3``)
+     - Reference, 1 vs N processes
+   * - ``wind-latdep``
+     - Latitude-dependent winds of a rotating evolving star (wind types 2 and 3), 2D cylindrical, 2 levels
+     - Reference, 1 vs N processes
+   * - ``rt-3d-infinity``
+     - 3D ray-tracing of a point source on 2 levels (MPv3), and a source at infinity on a 2D uniform grid
+     - Reference, 1 vs N processes
 
 A serial build (``-DPION_PARALLEL=OFF``) runs its own tests, ``serial-<name>``, with the same scripts.  Serial runs write the same snapshot files as MPI runs (``_0000`` in the names) and read files written by any number of processes; the reference files of the old layout (one file per level) were written by 1 process, because the serial ``silocompare`` reads such files only if they have one domain.
 
@@ -185,10 +197,10 @@ It runs on merge requests and after each merge into ``devel``:
 
 + **Format**: checks that all files are formatted with ``clang-format-19``.
 + **Build**: a serial build (with FITS), a parallel build, and a parallel build with NEMO (uniform grid only).
-+ **Test**: ``uniform``, ``pbc-otv``, ``3d-uniform``, ``rhd-1d-mpv3``, ``rhd-1d-mpv5``, ``rhd-1d-mpv7``, ``two-temperature``, ``dte-omp``, ``nested-mhd-bw``, ``evolving-star-1d``, ``wind-acceleration``, ``cyl-rotation``, ``windrt2d-ng``, ``hii40-nemo``, ``hii40-nemo-2src``, ``evolving-star-nemo`` and ``two-temperature-nemo``, using the executables from the parallel builds, and all ``serial-*`` tests with the serial build.
++ **Test**: all ``ctest`` tests of the parallel builds (with and without NEMO) and all ``serial-*`` tests of the serial build, in several jobs that select tests by name (``TEST_NAME`` in ``.gitlab-ci.yml``).
 + **Only on** ``devel``: the slower tests ``3d-uniform-pbc``, ``3d-nested`` and ``3d-nested-pbc``, and the Doxygen code documentation, which is published with GitLab Pages (see :ref:`ref-dev-coding`).
 
-The other ``ctest`` tests are not run in CI, so run them yourself (``ctest --test-dir build``) before opening a merge request.
+Since 3.0.0-dev.4 every ``ctest`` test runs in one of the CI jobs; a new test must be added to the ``TEST_NAME`` pattern of a job, otherwise it never runs in CI.
 
 If a test job fails, its output files are kept as job artifacts for a day.
 
@@ -198,5 +210,5 @@ Adding a test
 
 1. Put the parameter file in ``test/ci-inputs/``, and write a script in ``test/`` based on one of the existing scripts.  The script runs in ``build/test/``, finds the executables in ``..``, and must exit with 0 if the test passes and 1 if it fails.
 2. If the test compares with a reference solution, copy the final snapshot to ``test/data/``.  Keep the test small and short (a few seconds to a minute), because it runs in every CI pipeline.
-3. Register the test with ``custom_add_test()`` in ``test/CMakeLists.txt``, inside the ``if`` blocks for the build options it needs.
-4. To run it in CI, add a job to ``.gitlab-ci.yml`` that extends ``.test_job`` and sets ``TEST_NAME``.
+3. Register the test with ``custom_add_test()`` in ``test/CMakeLists.txt``, inside the ``if`` blocks for the build options it needs, and as ``serial-<name>`` (with the argument ``serial``) in the serial-build block.
+4. Add its name to the ``TEST_NAME`` pattern of a test job in ``.gitlab-ci.yml`` (or add a job that extends ``.test_job``); otherwise it never runs in CI.
