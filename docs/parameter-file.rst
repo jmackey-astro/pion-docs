@@ -278,6 +278,8 @@ by default WENO reconstructs the primitive variables (density, pressure, velocit
 where a face flux would make the density or pressure of one of the two cells negative in a stage, PION mixes it with the very diffusive Lax-Friedrichs flux, just enough to keep both positive (Hu, Adams & Shu 2013).
 Elsewhere the fluxes are unchanged.
 This guarantees positive density and pressure with the forward-Euler stages of ``euler``, ``ssprk2`` and ``ssprk3`` for CFL :math:`\leq 1/(2\,\mathrm{ndim})`; PION warns if the CFL number is larger.
+With the entropy switch (``EntropySwitch 1``), cells that take their pressure from the entropy are checked for positive density only, because their pressure from the total energy is not used (since 3.0.0-dev.5).
+Before, the limiter mixed in the Lax-Friedrichs flux at most faces of cold, hypersonic winds, which in cylindrical coordinates drove a spurious jet along the symmetry axis.
 
 
 Computational Grid
