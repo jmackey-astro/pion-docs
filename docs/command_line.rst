@@ -157,6 +157,8 @@ Option                     Effect
 ``nlevels=N``              Number of nested-grid levels: fewer than in the snapshot (the finest levels are
                            left out), or one more (a new finest level is interpolated from the level
                            above it, see :ref:`nested-grid-change-levels`).
+``double_res=1``           Nested grids: restart with twice as many cells along each axis on every level
+                           (see :ref:`nested-grid-double-res`).
 =========================  ==============================================================================
 
 Physics
