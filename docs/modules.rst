@@ -506,8 +506,9 @@ photoionisation and heating rates.
 **Logging**
 
 With ``redirect=PATH`` on the command line (see :ref:`command-line-logs`),
-the messages from the CVODE solver in NEMO are written to separate files,
-``PATH_<rank>_sundials.log``.
+the messages from the CVODE solver in NEMO are written to a separate file,
+``PATH_<rank>_sundials.log``, on the MPI processes that write a log, and
+only if there are any.
 
 **Publications**
 
