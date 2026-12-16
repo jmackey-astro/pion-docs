@@ -204,7 +204,7 @@ With ``redirect=PATH`` it writes to files instead:
 
 + Serial builds write ``PATH.log``.
 + MPI builds write one file per MPI process, ``PATH_<rank>.log``.  In ``Release`` builds only MPI rank 0 writes a log (``PATH_0.log``), unless PION was compiled with ``-DLOG_ALL_PROCS=ON``.
-+ Builds with NEMO also write the messages of the CVODE solver to ``PATH_<rank>_sundials.log``, for every MPI process.
++ Builds with NEMO also write the messages of the CVODE solver, and a per-step summary of the events that NEMO corrects by itself, to ``PATH_<rank>_sundials.log``, on the MPI processes that write a log (so only ``PATH_0_sundials.log`` in ``Release`` builds).  Each line names the OpenMP thread (``[t0]``, ``[t1]``, ...).  The file is created only when the first message arrives (since 3.0.0-dev.7; before, every MPI process created one, usually empty).
 + A log file is renamed and a new one started when it reaches 5 MB, and up to 20 old files are kept.
 + With OpenMP, information messages come only from thread 0, but warnings and errors come from all threads.
 
