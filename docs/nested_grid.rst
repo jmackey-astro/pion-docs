@@ -187,3 +187,44 @@ Things to know when adding a level:
 
 .. versionadded:: 3.0.0-dev.2
    Adding a level on a restart.  Earlier versions could only restart with fewer levels.
+
+
+.. _nested-grid-double-res:
+
+Restarting at twice the resolution
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The command-line option ``double_res=1`` (see :ref:`command-line`) restarts a simulation with twice as many cells along each axis on every level: ``NGridX`` × ``NGridY`` × ``NGridZ`` become 2 ``NGridX`` × 2 ``NGridY`` × 2 ``NGridZ``.
+The number of levels and their extents do not change, so every cell is half the size it was.
+This is for simulations that settle into a (nearly) steady state, such as a bow shock: run at low resolution until the initial transients have gone, then continue at higher resolution from there, which costs much less than running at high resolution from the start (the cost grows as :math:`N^4` for :math:`N^3` cells per level, because the timestep is proportional to the cell size).
+
+The new level :math:`l` has the cell size of level :math:`l+1` of the snapshot, which covers its central part, so ``pion-ng`` sets each new level as follows:
+
++ where the snapshot's level :math:`l+1` exists, its cells are copied unchanged;
++ elsewhere, the cells are interpolated from the new level :math:`l-1`, in the same way as a level added with ``nlevels=N+1`` (see `Changing the number of levels on a restart`_): linear interpolation, corrected so that the cells have exactly the mass, momentum and energy of the coarse cell;
++ level 0, outside the snapshot's level 1, has no coarser level to interpolate from: each cell of the snapshot is copied into its :math:`2^{\rm ndim}` new cells;
++ the finest level has no finer level in the snapshot, and is all interpolated.
+
+Mass, momentum and energy are those of the snapshot.
+The new number of cells is written to the snapshots, so later restarts keep it.
+
+For example, to continue a 128\ :sup:`3` simulation from its snapshot at step 86528 with 256\ :sup:`3` cells per level, writing to a new file name:
+
+.. code-block:: bash
+
+  mpirun -np 64 pion-ng ZO3_n128_0000.00086528.silo double_res=1 outfile=./ZO3_n256 omp-nthreads=3
+
+The log then has the warning ``Restart at twice the resolution: [128, 128, 128] -> [256, 256, 256] cells per level``.
+
+Things to know:
+
++ As with an added level, the interpolated data have no structure on the scale of the new cells, and the interpolation has errors at shocks and contact discontinuities; the waves that this starts travel away and decay, and the structure that the new resolution can resolve (e.g. instabilities at a contact discontinuity) develops over time.
+  Allow a few flow-crossing times of the region you are interested in before analysing the results.
++ The timestep is about half as large, so the simulation costs about 16 times as much per unit of simulation time in 3D (8 in 2D).
++ The cells of wind sources and other internal boundaries are set again from their parameters (their radius is in physical units, so it covers twice as many cells).
++ The snapshot must have the single-file layout of PION 3.0.0-dev.2 or later (``silo_format 2``): restart and write one snapshot first to convert an older one.
++ ``double_res=1`` cannot be combined with ``nlevels=N+1``; restart twice instead.
+  Uniform-grid simulations (``pion-ug``) do not support it.
+
+.. versionadded:: 3.0.0-dev.7
+   Restart at twice the resolution.
