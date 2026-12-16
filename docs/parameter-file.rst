@@ -225,7 +225,7 @@ Number  Name          Description
 ======  ============  ==========================================================================
 0       ``midpoint``  Predictor-corrector scheme: a half step with ``constant`` reconstruction,
                       then a full step with ``linear`` reconstruction.  Needs ``linear``.
-                      ``OrderOfAccTime 2`` gives this scheme.
+                      ``OrderOfAccTime 2`` gives this scheme.  Deprecated (see below).
 1       ``ssprk2``    Strong-stability-preserving Runge-Kutta, 2nd order (Heun's method): two
                       stages, each with the full reconstruction.
 2       ``ssprk3``    Strong-stability-preserving Runge-Kutta, 3rd order (Shu & Osher 1988): three
@@ -251,12 +251,20 @@ The schemes are 2nd order at best in 2D and 3D, because the fluxes are evaluated
 
 **Recommendations:**
 
-+ ``TimeIntegrator midpoint`` with ``Reconstruction linear`` and ``SlopeLimiter 0`` (minmod) is the old default, and the most robust choice with the midpoint integrator.
-+ ``TimeIntegrator ssprk2`` with ``Reconstruction linear`` and a less diffusive limiter (1, van Albada, or 2, van Leer) resolves shear layers and instabilities much better, at about the same cost per step as midpoint.
-  The midpoint integrator is not strong-stability preserving: with van Leer or MC it fails at strong contact discontinuities (for example next to a stellar-wind boundary), while minmod and van Albada survive.
++ Use ``TimeIntegrator ssprk2`` with ``Reconstruction linear`` for production runs.
+  With a less diffusive limiter (1, van Albada, or 2, van Leer) it resolves shear layers and instabilities much better, at about the same cost per step as midpoint.
++ ``TimeIntegrator midpoint`` is deprecated (since 3.0.0-dev.7), and PION warns at start-up when it is used, except with thermal conduction, which has no SSP version yet.
+  It is still the default when the parameter file has no ``TimeIntegrator`` (and for ``OrderOfAccTime 2``), so that old parameter files give the same results.
+  It is not strong-stability preserving, and it is only 1st order in time at fixed resolution.
+  With van Leer or MC it fails at strong contact discontinuities (for example next to a stellar-wind boundary), and even with minmod it can give cells with negative total energy at strong shocks.
+  Their pressure is then set to a floor, which adds energy: in a 3D nested-grid blast wave with MC, total energy was conserved only to 3e-5, against 1e-13 with ``ssprk2``.
 + MC (``SlopeLimiter 3``) is the least diffusive limiter, and can fail at strong contacts even with ``ssprk2``.
 + ``ssprk3`` is 3rd order in time; it needs three stages per step instead of two.
 + ``euler`` with ``linear`` reconstruction is only 1st order in time, needs CFL of at most 0.5, and is not TVD; PION warns about it.
+
+**Pressure floors:** a negative pressure after an update is replaced by a floor: the temperature ``EP_Min_Temperature`` with microphysics, otherwise ``p = 0.01 rho``.
+Small floors are routine in cold supersonic flows (where the thermal energy is a small difference of large energies) and at low plasma beta.
+When a floor adds more than half of a cell's energy, or the total energy was negative, PION logs a warning once per step with the number of such cells (since 3.0.0-dev.7): total energy is not conserved there.
 
 **Restrictions:**
 
