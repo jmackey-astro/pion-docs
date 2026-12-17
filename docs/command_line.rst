@@ -186,7 +186,7 @@ Option                     Effect
 ``min_timestep=T``         Minimum timestep in seconds.
 ``min_T=T``                Minimum gas temperature in K.
 ``max_T=T``                Maximum gas temperature in K.
-``tc_strength=F``          Strength of thermal conduction, from 0 (none) to 1 (full).
+``tc_strength=F``          Strength of thermal conduction (not used: thermal conduction is switched off).
 ``EP_update_erg=0|1``      Whether heating and cooling change the gas energy (1, the default) or not (0).
 ``wind_radius_N=R``        Radius in cm of the wind-injection region of stellar-wind source N (0 to 9),
                            e.g. ``wind_radius_0=1.2e17``.

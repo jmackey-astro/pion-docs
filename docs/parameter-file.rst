@@ -188,7 +188,7 @@ Notes:
   A cell takes its pressure from the entropy, :math:`p=s\rho^\gamma`, instead of from the total energy, if it is not in or next to a shock (converging flow and a pressure jump between its neighbours of more than ``EntropySwitch_eps``) and its thermal energy is less than ``EntropySwitch_eta`` of the total energy.
   Only in those cells is the total energy not conserved.
   The entropy is reset from the pressure at shocks, where the thermal energy is more than ``EntropySwitch_eta2`` of the total, and in boundary cells (e.g. wind regions).
-  It works on uniform and nested grids and with the microphysics, but not with thermal conduction.
+  It works on uniform and nested grids and with the microphysics.
   With the MHD equations (``i-mhd``, ``glm-mhd``) the thermal energy is compared with the sum of the thermal, kinetic and magnetic energies, so the switch also acts in slow, low-beta gas, where the pressure from the total energy is just as inaccurate.
   The heating by numerical reconnection and by the dissipation of the magnetic field at current sheets away from shocks is then lost in the cells that use the entropy.
   On the command line it can be set with ``entropy=``, ``entropy_eta=`` and ``entropy_eta2=`` (see :ref:`command-line`).
@@ -253,7 +253,7 @@ The schemes are 2nd order at best in 2D and 3D, because the fluxes are evaluated
 
 + Use ``TimeIntegrator ssprk2`` with ``Reconstruction linear`` for production runs.
   With a less diffusive limiter (1, van Albada, or 2, van Leer) it resolves shear layers and instabilities much better, at about the same cost per step as midpoint.
-+ ``TimeIntegrator midpoint`` is deprecated (since 3.0.0-dev.7), and PION warns at start-up when it is used, except with thermal conduction, which has no SSP version yet.
++ ``TimeIntegrator midpoint`` is deprecated (since 3.0.0-dev.7), and PION warns at start-up when it is used.
   It is still the default when the parameter file has no ``TimeIntegrator`` (and for ``OrderOfAccTime 2``), so that old parameter files give the same results.
   It is not strong-stability preserving, and it is only 1st order in time at fixed resolution.
   With van Leer or MC it fails at strong contact discontinuities (for example next to a stellar-wind boundary), and even with minmod it can give cells with negative total energy at strong shocks.
@@ -272,7 +272,6 @@ When a floor adds more than half of a cell's energy, or the total energy was neg
 + WENO needs Cartesian coordinates.
   It is not allowed with ``midpoint``; use ``ssprk2`` or ``ssprk3``.
   ``weno5`` and ``wenoz5`` with ``ssprk3`` are not yet possible on nested grids (they would need 9 ghost layers); use ``ssprk2``.
-+ Thermal conduction does not work with ``ssprk2`` and ``ssprk3``.
 + Cells whose WENO stencil touches an internal boundary (e.g. a stellar-wind boundary) use ``linear`` reconstruction.
   WENO is not positivity preserving: in very hot, low-density gas (wind bubbles) it can fail where ``linear`` survives.
 
@@ -286,7 +285,7 @@ by default WENO reconstructs the primitive variables (density, pressure, velocit
 where a face flux would make the density or pressure of one of the two cells negative in a stage, PION mixes it with the very diffusive Lax-Friedrichs flux, just enough to keep both positive (Hu, Adams & Shu 2013).
 Elsewhere the fluxes are unchanged.
 This guarantees positive density and pressure with the forward-Euler stages of ``euler``, ``ssprk2`` and ``ssprk3`` for CFL :math:`\leq 1/(2\,\mathrm{ndim})`; PION warns if the CFL number is larger.
-With the entropy switch (``EntropySwitch 1``), cells that take their pressure from the entropy are checked for positive density only, because their pressure from the total energy is not used (since 3.0.0-dev.5).
+With the entropy switch (``EntropySwitch 1``), cells that take their pressure from the entropy are checked for positive density only, because their pressure from the total energy is not used (since 3.0.0-dev.6).
 Before, the limiter mixed in the Lax-Friedrichs flux at most faces of cold, hypersonic winds, which in cylindrical coordinates drove a spurious jet along the symmetry axis.
 
 
@@ -453,8 +452,10 @@ Parameter                   Default      Description
 ``EP_nemo_reltol``          1.0e-6       NEMO: relative tolerance of the CVODE integration.
 ``EP_nemo_abstol``          1.0e-12      NEMO: absolute tolerance for the mass fractions.
 ``EP_nemo_minerg``          1.0e-20      NEMO: absolute tolerance for the internal energy.
-``EP_sat_thermal_cond``     0            Saturated thermal conduction on (1) or off (0) [NOT WORKING!].
-``EP_tc_strength``          1.0          Strength of thermal conduction, from 0 (none) to 1 (full).
+``EP_sat_thermal_cond``     0            Must be 0: thermal conduction is switched off, and PION stops if
+                                         this is 1 (since 3.0.0-dev.8; it has no test and was never
+                                         checked against analytic solutions).
+``EP_tc_strength``          1.0          Strength of thermal conduction (not used).
 ``EP_compton_cool``         0            Compton cooling of the gas by the radiation of the stars with
                                          stellar winds (1) or not (0).  With NEMO, the radiation of NEMO's
                                          ionising sources is used instead, so ``EP_compton_cool 1`` needs
