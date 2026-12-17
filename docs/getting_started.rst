@@ -48,13 +48,12 @@ Alternatively you can download a zip-file with the source code from the GitHub p
 Development version of PION
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-The source code for the development version of PION is hosted in a private repository on the `git.nrw <https://gitlab.git.nrw/>`_ gitlab server: `https://gitlab.git.nrw/jmackey1/pion-dev <https://gitlab.git.nrw/jmackey1/pion-dev>`_.  Once you have been given access, you can clone a copy of the source into a new directory called ``pion`` and switch to the ``devel`` branch with the following commands from within a terminal window:
+The source code for the development version of PION is hosted in a private repository on the `git.nrw <https://gitlab.git.nrw/>`_ gitlab server: `https://gitlab.git.nrw/jmackey1/pion-dev <https://gitlab.git.nrw/jmackey1/pion-dev>`_.  Once you have been given access, you can clone a copy of the source into a new directory called ``pion`` (on the branch ``main``, the version that will be PION 3.0) with the following commands from within a terminal window:
 
 .. code-block:: bash 
 
     $ git clone https://gitlab.git.nrw/jmackey1/pion-dev.git pion
     $ cd pion
-    $ git checkout devel
 
 To run the tests, also get the reference data (the git submodule ``test/data``) with ``git submodule update --init`` (see :ref:`tests`).
 
@@ -64,7 +63,7 @@ Versions
 ^^^^^^^^
 
 The last public release is PION 2.0.
-Development versions are tagged on the ``devel`` branch as pre-releases of the next release: ``v3.0.0-dev.1``, ``v3.0.0-dev.2``, and so on.
+Development versions are tagged on the ``main`` branch as pre-releases of the next release: ``v3.0.0-dev.1``, ``v3.0.0-dev.2``, and so on.
 This documentation says since which development version a feature is there ("New in version 3.0.0-dev.1"), which also means that it will be in 3.0.
 
 ``pion`` and ``icgen`` write their version at the start of the log, e.g. ``v3.0.0-dev.1-12-gabc1234``: 12 commits after the tag ``v3.0.0-dev.1``, at commit ``abc1234`` (with ``-dirty`` if the source had uncommitted changes).
@@ -141,7 +140,6 @@ Close any conda environment or Python venv first (``conda deactivate`` or ``deac
       libcfitsio-dev libcfitsio-bin libreadline-dev
   $ git clone https://gitlab.git.nrw/jmackey1/pion-dev.git pion
   $ cd pion/
-  $ git checkout devel
   $ cp scripts/compile-debian11.sh ./compile-pion.sh
   $ bash compile-pion.sh
 
@@ -195,7 +193,6 @@ The instructions below are for Apple Silicon (M1 and newer) Macs, where Homebrew
     $ brew install git cmake wget open-mpi libomp sundials boost spdlog fmt cfitsio readline
     $ git clone https://gitlab.git.nrw/jmackey1/pion-dev.git pion
     $ cd pion/
-    $ git checkout devel
     $ cd extra_libraries
     $ bash install_silo.sh
     $ cd ..

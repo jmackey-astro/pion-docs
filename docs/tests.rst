@@ -14,7 +14,7 @@ The reference snapshots of the tests are not in the PION repository itself but i
 
 .. code-block:: bash
 
-  $ git clone --recurse-submodules -b devel https://gitlab.git.nrw/jmackey1/pion-dev.git pion
+  $ git clone --recurse-submodules https://gitlab.git.nrw/jmackey1/pion-dev.git pion
   $ git submodule update --init      # in an existing clone (and after a pull that changes the pin)
 
 Building and running PION does not need these files; ``cmake`` warns if ``test/data`` is empty and the tests are enabled.
@@ -199,12 +199,12 @@ Tests in the CI pipeline
 ------------------------
 
 The CI pipeline (``.gitlab-ci.yml``) runs in a Docker image with all of PION's dependencies (``ci/pion-ci.Dockerfile``).
-It runs on merge requests and after each merge into ``devel``:
+It runs on merge requests and after each merge into ``main`` or ``dev``:
 
 + **Format**: checks that all files are formatted with ``clang-format-19``.
 + **Build**: a serial build (with FITS), a parallel build, and a parallel build with NEMO (uniform grid only).
 + **Test**: all ``ctest`` tests of the parallel builds (with and without NEMO) and all ``serial-*`` tests of the serial build, in several jobs that select tests by name (``TEST_NAME`` in ``.gitlab-ci.yml``).
-+ **Only on** ``devel``: the slower tests ``3d-uniform-pbc``, ``3d-nested`` and ``3d-nested-pbc``, and the Doxygen code documentation, which is published with GitLab Pages (see :ref:`ref-dev-coding`).
++ **Only on** ``main`` **and** ``dev``: the slower tests ``3d-nested`` and ``3d-nested-pbc``; **only on** ``main``: the Doxygen code documentation, which is published with GitLab Pages (see :ref:`ref-dev-coding`).
 
 Since 3.0.0-dev.4 every ``ctest`` test runs in one of the CI jobs; a new test must be added to the ``TEST_NAME`` pattern of a job, otherwise it never runs in CI.
 
