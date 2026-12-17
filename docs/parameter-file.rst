@@ -106,7 +106,7 @@ Parameter                Default             Description
 ``OrderOfAccSpace``      --                  Older parameter files, read only if ``Reconstruction`` is missing:
                                              1 = ``constant``, 2 = ``linear``.
 ``OrderOfAccTime``       --                  Older parameter files, read only if ``TimeIntegrator`` is missing:
-                                             1 = ``euler``, 2 = ``midpoint``.
+                                             1 = ``euler``, 2 = ``ssprk2`` (``midpoint`` before 3.0.0-dev.8).
 ``CFL``                  required            Courant-Friedrichs-Lewy number (<1 in 1D, <0.5 in 2D, <0.33 in 3D).
 ``ArtificialViscosity``  required            0 = none; 1 = Falle, Komissarov & Joarder (1998) viscosity;
                                              3 = H-correction of Sanders et al. (1998), for solvers 4, 7, 8, 9
@@ -167,7 +167,7 @@ Notes:
   With ``HLLD_HLL_fallback 0``, HLLD is used everywhere.
   In both cases HLL is used at any face where one of the intermediate states of the HLLD solution has a negative density or pressure, which can happen next to strongly magnetised (low-:math:`\beta`) gas.
 + With ``HLLD_HLL_fallback 0``, use the SSP-RK2 time integrator (``TimeIntegrator ssprk2``).
-  The default midpoint integrator can give negative densities at strong contact discontinuities without the fallback (for example in a 3D MHD bow shock), and PION warns about this combination.
+  The midpoint integrator can give negative densities at strong contact discontinuities without the fallback (for example in a 3D MHD bow shock), and PION warns about this combination.
 
   .. versionadded:: 3.0.0-dev.2
      ``HLLD_HLL_fallback``, the HLL flux for unphysical HLLD intermediate states, and the HLLC solver (10).
@@ -213,7 +213,10 @@ Time Integration and Reconstruction
 
 .. versionadded:: 3.0.0-dev.2
    ``TimeIntegrator``, ``Reconstruction``, ``SlopeLimiter``, ``ReconVariables`` and ``PositivityLimiter``.
-   Older parameter files, with ``OrderOfAccTime`` and ``OrderOfAccSpace``, work as before.
+   Older parameter files, with ``OrderOfAccTime`` and ``OrderOfAccSpace``, still work.
+
+.. versionchanged:: 3.0.0-dev.8
+   ``OrderOfAccTime 2`` gives ``ssprk2`` (it gave ``midpoint`` before), and ``icgen`` warns about it.
 
 PION is a finite-volume code: in each step it reconstructs the state of the gas at both faces of each cell from the cell averages (``Reconstruction``), solves a Riemann problem at each face (``solver``), and advances the cells in time with the fluxes (``TimeIntegrator``).
 Snapshots store the schemes, so a restart uses the same schemes unless they are changed on the command line (``timeint=``, ``recon=``, ``limiter=``, ``reconvars=``, ``poslim=``; see :ref:`command-line`).
@@ -225,9 +228,11 @@ Number  Name          Description
 ======  ============  ==========================================================================
 0       ``midpoint``  Predictor-corrector scheme: a half step with ``constant`` reconstruction,
                       then a full step with ``linear`` reconstruction.  Needs ``linear``.
-                      ``OrderOfAccTime 2`` gives this scheme.  Deprecated (see below).
+                      ``OrderOfAccTime 2`` gave this scheme before 3.0.0-dev.8.  Deprecated
+                      (see below).
 1       ``ssprk2``    Strong-stability-preserving Runge-Kutta, 2nd order (Heun's method): two
-                      stages, each with the full reconstruction.
+                      stages, each with the full reconstruction.  ``OrderOfAccTime 2`` gives
+                      this scheme (since 3.0.0-dev.8).
 2       ``ssprk3``    Strong-stability-preserving Runge-Kutta, 3rd order (Shu & Osher 1988): three
                       stages.
 3       ``euler``     Forward Euler, 1st order.  With ``constant`` reconstruction this is the
@@ -254,7 +259,9 @@ The schemes are 2nd order at best in 2D and 3D, because the fluxes are evaluated
 + Use ``TimeIntegrator ssprk2`` with ``Reconstruction linear`` for production runs.
   With a less diffusive limiter (1, van Albada, or 2, van Leer) it resolves shear layers and instabilities much better, at about the same cost per step as midpoint.
 + ``TimeIntegrator midpoint`` is deprecated (since 3.0.0-dev.7), and PION warns at start-up when it is used.
-  It is still the default when the parameter file has no ``TimeIntegrator`` (and for ``OrderOfAccTime 2``), so that old parameter files give the same results.
+  Until 3.0.0-dev.7 it was the default (``OrderOfAccTime 2`` gave it); since 3.0.0-dev.8 ``OrderOfAccTime 2`` gives ``ssprk2``, so old parameter files give slightly different results unless they set ``TimeIntegrator midpoint``.
+  Snapshots written before 3.0.0-dev.2 do not store the time integrator: PION stops when it restarts from one of them (with ``OrderOfAccTime 2``) unless ``timeint=`` is given on the command line.
+  Use ``timeint=midpoint`` to go on with the scheme the run started with, or ``timeint=ssprk2``.
   It is not strong-stability preserving, and it is only 1st order in time at fixed resolution.
   With van Leer or MC it fails at strong contact discontinuities (for example next to a stellar-wind boundary), and even with minmod it can give cells with negative total energy at strong shocks.
   Their pressure is then set to a floor, which adds energy: in a 3D nested-grid blast wave with MC, total energy was conserved only to 3e-5, against 1e-13 with ``ssprk2``.
