@@ -258,8 +258,8 @@ Variable          Meaning (default)
 ``SOLVERS``       Flux solvers (HD: ``3 4 8 9``; MHD: ``4 7 8``).
 ``LIMITERS``      Slope limiters (``0 1 2 3``).
 ``AVS``           Artificial viscosity, ``AVtype`` (``0``).
-``OOA``           Order of accuracy, ``ooa=`` (``1 2``): 1st order, or midpoint with linear
-                  reconstruction.
+``OOA``           Order of accuracy, ``ooa=`` (``1 2``): 1st order, or ``ssprk2`` with linear
+                  reconstruction (midpoint before 3.0.0-dev.8).
 ``SCHEMES``       Instead of ``OOA``: pairs ``timeint:recon``, e.g. ``ssprk2:linear ssprk3:wenoz5``.
 ``BX``            MHD: field along the flow (``0.1``).
 ``NP``, ``NT``    MPI processes and OpenMP threads per run (``4``, ``2``).

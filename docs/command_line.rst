@@ -131,7 +131,8 @@ Option                     Effect
                            equations only).
 ``poslim=0|1``             Positivity-preserving flux limiter (Euler equations only).
 ``ooa=N``                  (Deprecated) 1 = ``euler`` with ``constant`` reconstruction; 2 = ``linear``
-                           reconstruction (and ``midpoint`` instead of ``euler``).
+                           reconstruction (and ``ssprk2`` instead of ``euler``; ``midpoint`` before
+                           3.0.0-dev.8).
 ``solver=N``               Flux solver: 0 = Lax-Friedrichs, 1 = linear Riemann solver, 2 = exact Riemann
                            solver (HD), 3 = hybrid of 1 and 2 (HD), 4 = Roe solver in conserved
                            variables, 5 = Roe solver in primitive variables (HD), 6 = flux-vector
