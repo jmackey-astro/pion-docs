@@ -4,7 +4,8 @@ Sphinx documentation for the development version of PION, an MPI + OpenMP
 C++ code for astrophysical (radiation-)magnetohydrodynamics. It is
 published at https://pion-docs-dev.readthedocs.io from the `dev` branch.
 
-- PION source: https://gitlab.git.nrw/jmackey1/pion-dev, branch `devel`
+- PION source: https://gitlab.git.nrw/jmackey1/pion-dev, branch `main`
+  (PION 3.0; `devel` until 2026-12-17; `dev` is for work after 3.0)
   (usually checked out in `~/code/pion`, with its own `AGENTS.md`).
 - NEMO microphysics library: https://gitlab.git.nrw/jmackey1/nemo
   (usually `~/code/nemo`).
@@ -15,7 +16,7 @@ published at https://pion-docs-dev.readthedocs.io from the `dev` branch.
 
 ## Branches and pull requests
 
-- `dev` documents PION `devel`. `main` documents the last public release
+- `dev` documents PION `main` (3.0; PION `dev` is not documented yet). `main` documents the last public release
   and is only changed to fix errors.
 - Make a branch off `dev` for each change and open a pull request against
   `dev` on GitHub (`jmackey-astro/pion-docs`). Commit, push or open PRs
@@ -103,7 +104,7 @@ cd docs && /mnt/scratch/claude/sphvenv/bin/sphinx-build -q -b html . /mnt/scratc
 
 ## Accuracy
 
-Everything in the docs must match the PION `devel` source. Before writing
+Everything in the docs must match the PION `main` source. Before writing
 about a feature, read the code; don't rely on old docs, comments, or
 usage messages, which are often out of date.
 

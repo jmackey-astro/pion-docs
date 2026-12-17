@@ -4,7 +4,9 @@ Development workflow
 ================================
 
 PION is written in C++14 and uses `git <https://git-scm.com/>`_ for version control.
-The development repository is `https://gitlab.git.nrw/jmackey1/pion-dev <https://gitlab.git.nrw/jmackey1/pion-dev>`_ (ask for access, see :ref:`getting-pion`), and the development branch is ``devel``.
+The development repository is `https://gitlab.git.nrw/jmackey1/pion-dev <https://gitlab.git.nrw/jmackey1/pion-dev>`_ (ask for access, see :ref:`getting-pion`).
+Its branches (since 17 December 2026; before that, development was on ``devel``) are ``main``, the release branch, which is now the branch for PION 3.0 (fixes, tests and documentation for the release), and ``dev``, for development that will go into a later release (e.g. the GPU port).
+PION 2.0 is on the branch ``pion_v2``.
 Releases are published on GitHub at `https://github.com/pion-cfd/PION <https://github.com/pion-cfd/PION>`_.
 
 The NEMO microphysics library (see :ref:`ref-nemo`) is a separate repository, `https://gitlab.git.nrw/jmackey1/nemo <https://gitlab.git.nrw/jmackey1/nemo>`_.
@@ -14,13 +16,13 @@ If a change needs changes in both NEMO and PION, merge the NEMO change first.
 Developing a new feature
 ----------------------------
 
-1. Create a branch off ``devel``, e.g. ``git switch -c my-feature origin/devel``.  Optionally, open an issue on GitLab first to describe what you want to do.
+1. Create a branch off ``main`` (for PION 3.0) or ``dev``, e.g. ``git switch -c my-feature origin/main``.  Optionally, open an issue on GitLab first to describe what you want to do.
 2. Make your changes and commit them, keeping each commit to one logical change.
 3. Format the C++ files you changed (see `Coding conventions`_).
 4. Build PION with the tests switched on, and run the tests (see :ref:`tests`).  If you changed anything to do with boundaries or MPI communication, also test with at least 4 MPI processes and more than one OpenMP thread, because such bugs can depend on the number of processes and threads.
 5. Push the branch with ``git push -o ci.skip -u origin my-feature``.  The ``ci.skip`` option stops GitLab from running the CI pipeline on every push.
-6. Open a merge request into ``devel`` on GitLab.  The CI pipeline then checks the formatting, builds PION in several configurations, and runs the tests (see :ref:`tests-ci`).
-7. When the pipeline passes, merge the branch.  The pipeline on ``devel`` then runs some longer tests, and updates the code documentation (see `Code documentation`_).
+6. Open a merge request into the branch you started from on GitLab.  The CI pipeline then checks the formatting, builds PION in several configurations, and runs the tests (see :ref:`tests-ci`).
+7. When the pipeline passes, merge the branch.  The pipeline on ``main`` or ``dev`` then runs some longer tests, and on ``main`` updates the code documentation (see `Code documentation`_).
 
 Don't commit build directories, simulation output, or scripts for your own machine.
 
@@ -41,5 +43,5 @@ Code documentation
 
 The classes and functions of PION are documented in the source code, and `Doxygen <https://www.doxygen.nl/index.html>`_ makes HTML pages from these comments, including class diagrams and a browsable copy of the source code.
 
-+ The CI pipeline on ``devel`` publishes these pages with GitLab Pages after every merge, at `https://jmackey1.pages.git.nrw/pion-dev/ <https://jmackey1.pages.git.nrw/pion-dev/>`_.  Only members of the PION GitLab project can view them.
++ The CI pipeline on ``main`` publishes these pages with GitLab Pages after every merge, at `https://jmackey1.pages.git.nrw/pion-dev/ <https://jmackey1.pages.git.nrw/pion-dev/>`_.  Only members of the PION GitLab project can view them.
 + To build them yourself, install ``doxygen`` and ``graphviz``, and add ``-DPION_BUILD_DOCUMENTATION=ON`` to the ``cmake`` command.  The pages are then made with the rest of the build (or with ``cmake --build build --target doc``) in ``build/doc/doc/html/``; open ``index.html`` in a web browser.
