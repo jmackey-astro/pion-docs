@@ -437,6 +437,9 @@ Parameter                   Default      Description
                                          parameter is required (no default) and must be 0, 1 or 5,
                                          with its own meaning for each; 5 is recommended (see
                                          :ref:`ref-nemo`).
+``EP_MP_dt_shock``          0            NEMO with ``EP_MP_timestep_limit 5`` only: 1 removes the
+                                         limit on the change of internal energy in cooling cells of
+                                         shocks (see :ref:`ref-nemo`).
 ``EP_Min_Temperature``      0            Minimum gas temperature (K).
 ``EP_Max_Temperature``      1.0e100      Maximum gas temperature (K).
 ``EP_Hydrogen_MassFrac``    0.7154       Hydrogen mass fraction X, used by some microphysics modules

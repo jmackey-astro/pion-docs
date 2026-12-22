@@ -97,7 +97,7 @@ Problems during a run
 
   Recent versions of PION warn about both: ``omp-nthreads=... but OMP_THREAD_LIMIT=...`` or ``omp-nthreads=... but this process can only use ... cores``.
   Older versions did not check ``OMP_THREAD_LIMIT``, and could report the requested number of threads while using fewer.
-  + Microphysics with many species (e.g. NEMO) can take most of the run time, and the timestep can be limited by the microphysics (``EP_MP_timestep_limit``) rather than by the hydrodynamics.  The log files show the timestep of each step.  With NEMO, use ``EP_MP_timestep_limit 5``: with 1, the timestep is often set by trace elements and is much shorter.
+  + Microphysics with many species (e.g. NEMO) can take most of the run time, and the timestep can be limited by the microphysics (``EP_MP_timestep_limit``) rather than by the hydrodynamics.  The log files show the timestep of each step.  With NEMO, use ``EP_MP_timestep_limit 5``: with 1, the timestep is often set by trace elements and is much shorter.  With 5, the cooling of the numerically spread gas in strong shocks can set the timestep; ``EP_MP_dt_shock 1`` removes that limit in the cells of shocks, at some cost in accuracy (see :ref:`ref-nemo`).
 
 **NEMO stops with a CVODE error**
 
