@@ -149,6 +149,9 @@ Tests run by ``ctest``:
    * - ``two-temperature-nemo``
      - NEMO: two-temperature relaxation and a stationary shock in H and He gas; 2 processes × 2 threads
      - Reference, 1 vs 2 processes, and an error for ``EP_compton_cool`` without ionising sources
+   * - ``nemo-dt-shock``
+     - NEMO: two neutral H and He streams colliding at ±300 km/s, with and without ``EP_MP_dt_shock``; 2 processes × 2 threads
+     - Fewer steps with the option, the two runs within 2%, 1 vs 2 processes, and an error with ``EP_MP_timestep_limit 1``
    * - ``wind-acceleration``
      - Colliding winds (WR 140 near periastron), 2D cylindrical, 3 levels: β-law acceleration of both winds and the line force of each star on the other wind
      - Reference, 1 vs N processes

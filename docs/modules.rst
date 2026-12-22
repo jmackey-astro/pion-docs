@@ -420,6 +420,10 @@ Parameter                      Effect
                                than 1 for the same result (see the examples,
                                :ref:`example-nemo`).  Other values stop PION with an
                                error.
+``EP_MP_dt_shock``             1: no limit on the change of internal energy (in
+                               ``EP_MP_timestep_limit 5``) in cells of shocks that cool;
+                               see "Timestep in shocks" below.  Default 0.  Needs
+                               ``EP_MP_timestep_limit 5``.
 ``EP_Min_Temperature``         Minimum gas temperature (K).
 ``EP_Max_Temperature``         Maximum gas temperature (K).
 ``EP_nemo_reltol``             Relative tolerance of the CVODE integration (e.g.
@@ -435,6 +439,41 @@ Parameter                      Effect
                                first pass is optically thin).  Default 0.  NEMO (1.6
                                or later), MPv3 and MPv5-7 (see :ref:`ref-mpv3`).
 =============================  ===========================================================
+
+**Timestep in shocks.**
+Shocks are spread over a few cells by the numerical scheme, so the cells
+in a shock hold a mixture of cold upstream and hot shocked gas.  Such a
+mixture can cool much faster than the gas on either side, and with
+``EP_MP_timestep_limit 5`` the limit on the change of internal energy in
+these few cells can set the timestep of the whole grid, far below the
+hydrodynamic (CFL) step (in colliding-wind simulations of WR 140 by about
+a factor of 10).  With ``EP_MP_dt_shock 1`` (or ``dt_shock=1`` on the
+command line, e.g. on a restart) the cells that pass the first test of
+the shock finder (converging flow, gradients of temperature and density
+in the same direction, and a ratio of at least 1.2 between the total
+pressures of the two neighbours along some axis) get NEMO's timestep
+without this energy limit if their gas cools.  The species limits stay,
+and so does the energy limit in photoheated cells (e.g. at R-type
+ionisation fronts).  The test is made in the timestep calculation from
+the current state, so the shock finder need not be switched on, and a
+restart takes the same steps as a continuous run.
+
+This saves time, but makes the operator-splitting error at the shocks
+larger: in the test ``nemo-dt-shock`` (colliding H and He streams at
+:math:`\pm` 300 km/s, see :ref:`tests`) the run takes 0.7 times the
+steps, and its L1 error in the density, against a run at CFL 0.1 without
+the option, is 0.85% instead of 0.18%.  In a WR 140 simulation (2D, 6
+levels) it halved the number of steps and the run time; the density,
+velocity and pressure changed by less than :math:`10^{-5}`, Fe XXV
+(:math:`\mathrm{Fe}^{24+}`) by :math:`5\times10^{-4}` and O VII
+(:math:`\mathrm{O}^{6+}`) by 2-4% on the finer levels.  Check such
+differences for the quantities of interest before using it in
+production runs.  Other microphysics modules (and NEMO with
+``EP_MP_timestep_limit`` 0 or 1) have no energy limit, and PION stops
+with an error if ``EP_MP_dt_shock`` is set with them.
+
+.. versionadded:: 3.0.0-dev.10
+   ``EP_MP_dt_shock`` and ``dt_shock=``; needs NEMO 1.10.
 
 **Equilibrium ion fractions in winds.**
 ``WIND_[i]_equilibrium 1`` sets the ion fractions of a stellar wind
@@ -475,6 +514,14 @@ and at least one ionising source; otherwise PION stops with an error.
 .. versionchanged:: 3.0.0-dev.3
    PION needs NEMO 1.9 or later, for the two-temperature model (see
    :ref:`ref-two-temperature`) and Compton cooling.
+
+.. versionchanged:: 3.0.0-dev.10
+   PION needs NEMO 1.10 or later, for ``EP_MP_dt_shock``.  NEMO 1.10 also
+   changes results: it uses the collisional ionisation rates of
+   Urdampilleta et al. (2017) and the recombination rates of
+   :math:`\mathrm{Fe}^{1+}` to :math:`\mathrm{Fe}^{11+}` from CHIANTI 11
+   (which change the ionisation of Fe at :math:`10^5` to
+   :math:`4\times10^6` K), and an analytic Jacobian for CVODE.
 
 **Radiation sources**
 
