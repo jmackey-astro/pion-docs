@@ -790,6 +790,14 @@ Inflow boundaries: “inflow”
 Here a certain inflow state is imposed all along the boundary and this
 remains fixed for the whole simulation.
 
+The state is that of the grid cells next to the boundary at the start of the simulation.
+Since 3.0.0-dev.10 it is stored in the header of every snapshot (``inflow_state_XP`` for the XP boundary, etc.), so a restart does not change it.
+In older versions (since July 2023) the boundary copied the current state of the neighbouring grid cells, so the inflow changed if a shock or a wind reached the boundary.
+PION still does this, with a warning, in two cases:
+
+-  if the initial state is not uniform along the boundary, because only one state is stored for each boundary;
+-  if a snapshot from an older version is restarted.
+
 Fixed boundaries: “fixed”
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
