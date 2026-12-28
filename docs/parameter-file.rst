@@ -621,8 +621,10 @@ There are four types of stellar wind (``WIND_[i]_type``):
 
 + 0: spherically symmetric wind, constant in time;
 + 1: spherically symmetric wind that evolves in time, from the evolution table of the star it is attached to (see :ref:`evolving-stars`);
-+ 2: latitude-dependent wind of a rotating star (Langer et al. 1999 model), evolving in time;
-+ 3: latitude-dependent wind of a rotating star (modified version of the Langer et al. 1999 model), evolving in time.
++ 2: latitude-dependent wind of a rotating star (Langer et al. 1999 model);
++ 3: latitude-dependent wind of a rotating star (modified version of the Langer et al. 1999 model).
+
+Winds of types 2 and 3 evolve in time if their star has an evolution table, and are constant if not (see :ref:`parameter-winds-rotating`).
 
 The parameters, with the units they are given in, are:
 
@@ -684,8 +686,10 @@ The parameters, with the units they are given in, are:
 |                              | Set from the star if the source is         |                                     |
 |                              | attached to one.                           |                                     |
 +------------------------------+--------------------------------------------+-------------------------------------+
-| ``WIND_[i]_mass``            | Mass of the star (only used if PION makes  | :math:`\mathrm{M_{\odot}}`          |
-|                              | a star for a moving wind source)           |                                     |
+| ``WIND_[i]_mass``            | Mass of the star, if the source is not     | :math:`\mathrm{M_{\odot}}`          |
+|                              | attached to one: for constant winds of     |                                     |
+|                              | types 2 and 3 (required), and if PION      |                                     |
+|                              | makes a star for a moving wind source      |                                     |
 +------------------------------+--------------------------------------------+-------------------------------------+
 | ``WIND_[i]_acceleration``    | Is the wind accelerated? yes = 1, no = 0   | Default is 0 (inject at v_inf);     |
 |                              |                                            | needs ``EP_wind_acceleration 1``    |
@@ -711,6 +715,37 @@ An evolving wind takes its properties from the evolution table of its star (see 
 ``WIND_[i]_enhance_mdot`` is an integer :math:`E` (a non-integer value is rounded down).
 If :math:`E>0`, the mass-loss rate of a type-3 wind is multiplied by :math:`1+2E(\Omega-0.5)` wherever :math:`\Omega=v_\mathrm{rot}/v_\mathrm{crit}>0.5`, so that :math:`E=1` doubles :math:`\dot{M}` at critical rotation.
 This is on top of any change of :math:`\dot{M}` with rotation already in the evolution file.
+It is ignored (with a warning) for constant winds.
+
+.. _parameter-winds-rotating:
+
+Constant winds of rotating stars
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+A wind of type 2 or 3 whose star has no evolution table (``WIND_[i]_star -1``, or a star without ``STAR_[n]_evo_file``) is constant in time.
+Its properties are those of the parameters above, for example for a rapidly rotating B supergiant:
+
+.. code-block:: none
+
+  WIND_0_type   3
+  WIND_0_mdot   1.0e-6    # Msun/yr, total over the sphere
+  WIND_0_vinf   2000.0    # km/s, at the pole
+  WIND_0_vrot   400.0     # km/s
+  WIND_0_temp   2.2e4     # K, effective temperature
+  WIND_0_Rstr   1.0e12    # cm
+  WIND_0_mass   20.0      # Msun (if attached to a star: the star's mass)
+  WIND_0_xi     -0.43
+
+The critical velocity is :math:`v_\mathrm{crit}=\sqrt{GM/R_\star}`, here 515 km/s.
+The wind's terminal velocity at co-latitude :math:`\theta` is :math:`v_\infty(1-\Omega\sin\theta)^{0.35}`, with :math:`\Omega=v_\mathrm{rot}/v_\mathrm{crit}`.
+
+For type 3 the mass flux is the sum of a spherical part, with the mass-loss rate :math:`\dot{M}_0` of the same star without rotation, and a part concentrated towards the equator that has the rest of :math:`\dot{M}`.
+:math:`\dot{M}_0` is calculated with the recipe of Brott et al. (2011) from the star's mass, radius and effective temperature (and the metallicity, if the wind has element tracers ``X_*``), as for evolving winds, and is written to the log.
+If :math:`\dot{M}\leq\dot{M}_0`, the mass flux is spherical, and only the velocity depends on latitude.
+
+.. versionchanged:: 3.0.0-dev.10
+   Constant winds of types 2 and 3 work; before, ``pion`` crashed without an evolution table.
+   It also crashed with a constant wind (type 0) next to an evolving one.
 
 .. _parameter-winds-acceleration:
 

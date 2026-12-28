@@ -49,6 +49,7 @@ PION's year is :math:`3.155815\times10^7` s, MESA's is :math:`3.15576\times10^7`
 
 Attach the wind and radiation sources to the star with ``WIND_[i]_star`` and ``RT_star_____[i]``.
 A wind attached to an evolving star takes its properties from the table if it is of an evolving type (``WIND_[i]_type`` 1, 2 or 3); a constant wind (type 0) stays constant.
+Winds of types 2 and 3 can also be constant, if their star has no table (see :ref:`parameter-winds-rotating`).
 ``icgen`` and ``pion`` read the table (every MPI process reads it once), so it must be in the directory they run in, or be given with its path.
 
 A minimal example, a star with a wind and an ionising source for NEMO:
