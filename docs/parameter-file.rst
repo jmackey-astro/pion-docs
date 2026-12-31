@@ -850,7 +850,7 @@ BlastWave
 
 Sets up a blast wave of energy ``BW_energy`` (erg, default :math:`10^{51}`) in a uniform medium, centred at the origin: in 1D spherical, 2D cylindrical, or 2D or 3D Cartesian coordinates.
 
-+ ``BW_nzones``: radius of the region where the energy is injected, in grid cells (default 4).
++ ``BW_nzones``: radius of the region where the energy is injected, in cells of the finest level (default 4).  Before 3.0.0-dev.10 each level of a nested grid used its own cells, so the levels started with different radii.
 + ``BWdensity``, ``BWpressure``: density and pressure of the ambient medium.
 + ``BW_blast_dens``: density in the injection region.
 + ``BWmagfieldX``, ``BWmagfieldY``, ``BWmagfieldZ``: magnetic field (Gauss, default 0).
