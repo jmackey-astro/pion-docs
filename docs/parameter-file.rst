@@ -98,8 +98,9 @@ Parameter                Default             Description
                                              (see `Time Integration and Reconstruction`_).
 ``Reconstruction``       required            Reconstruction of the face states: ``constant``, ``linear``,
                                              ``weno3``, ``wenoz3``, ``weno5`` or ``wenoz5``.
-``SlopeLimiter``         ``0``               Slope limiter for ``linear`` reconstruction: 0 = minmod, 1 = van
-                                             Albada, 2 = van Leer, 3 = monotonised central (MC).
+``SlopeLimiter``         ``1``               Slope limiter for ``linear`` reconstruction: 0 = minmod, 1 = van
+                                             Albada, 2 = van Leer, 3 = monotonised central (MC).  The default
+                                             was 0 before 3.0.0-dev.10.
 ``ReconVariables``       ``primitive``       Variables for WENO reconstruction: ``primitive``, ``char_prim`` or
                                              ``char_cons`` (characteristic variables; Euler equations only).
 ``PositivityLimiter``    ``0``               1 = positivity-preserving flux limiter (Euler equations only).
@@ -193,6 +194,11 @@ Notes:
   The heating by numerical reconnection and by the dissipation of the magnetic field at current sheets away from shocks is then lost in the cells that use the entropy.
   On the command line it can be set with ``entropy=``, ``entropy_eta=`` and ``entropy_eta2=`` (see :ref:`command-line`).
 
+  We recommend the switch for all simulations with hypersonic flow, such as stellar winds, colliding winds and bow shocks.
+  In a test with a cold wind of 2860 km/s, the entropy of the unshocked wind was too high by a factor of 53 with the minmod limiter and 10 with van Albada (median over the cells); with the switch it was correct with all limiters.
+  The switch is off by default, because it needs the tracer ``Entropy`` and the total energy is not conserved in the cells that use it.
+  Be careful with it in MHD simulations where reconnection away from shocks is an important source of heat.
+
   .. versionadded:: 3.0.0-dev.4
      ``EntropySwitch``, ``EntropySwitch_eps``, ``EntropySwitch_eta`` and ``EntropySwitch_eta2``; also with the MHD equations.
 + GAMMA should be in the range (1,2).
@@ -257,7 +263,16 @@ The schemes are 2nd order at best in 2D and 3D, because the fluxes are evaluated
 **Recommendations:**
 
 + Use ``TimeIntegrator ssprk2`` with ``Reconstruction linear`` for production runs.
-  With a less diffusive limiter (1, van Albada, or 2, van Leer) it resolves shear layers and instabilities much better, at about the same cost per step as midpoint.
++ Use the default limiter, van Albada (``SlopeLimiter 1``), for hydrodynamics and MHD.
+  Minmod (``SlopeLimiter 0``) is more diffusive and not recommended: in MHD tests (the Orszag-Tang vortex and magnetised blast waves) van Albada's errors are 14-32% lower.
+  For hypersonic flow use the entropy switch (see above) instead of a more diffusive limiter.
+  Van Leer (2) resolves shear layers and instabilities even better, but is less robust.
+
+  .. versionchanged:: 3.0.0-dev.10
+     ``SlopeLimiter`` is 1 (van Albada) if it is not in the parameter file, and PION warns about it at start-up; it was 0 (minmod) before.
+     Set ``SlopeLimiter 0`` to get the same results as before.
+     Restarts use the limiter that is stored in the snapshot.
+
 + ``TimeIntegrator midpoint`` is deprecated (since 3.0.0-dev.7), and PION warns at start-up when it is used.
   Until 3.0.0-dev.7 it was the default (``OrderOfAccTime 2`` gave it); since 3.0.0-dev.8 ``OrderOfAccTime 2`` gives ``ssprk2``, so old parameter files give slightly different results unless they set ``TimeIntegrator midpoint``.
   Snapshots written before 3.0.0-dev.2 do not store the time integrator: PION stops when it restarts from one of them (with ``OrderOfAccTime 2``) unless ``timeint=`` is given on the command line.

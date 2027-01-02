@@ -126,7 +126,7 @@ Option                     Effect
                            :ref:`time-integration`).
 ``recon=NAME``             Reconstruction: ``constant``, ``linear``, ``weno3``, ``wenoz3``, ``weno5`` or
                            ``wenoz5``.
-``limiter=N``              Slope limiter: 0 = minmod, 1 = van Albada, 2 = van Leer, 3 = MC.
+``limiter=N``              Slope limiter: 0 = minmod, 1 = van Albada (default), 2 = van Leer, 3 = MC.
 ``reconvars=NAME``         Variables for WENO: ``primitive``, ``char_prim`` or ``char_cons`` (Euler
                            equations only).
 ``poslim=0|1``             Positivity-preserving flux limiter (Euler equations only).
